@@ -1292,93 +1292,829 @@ elif pagina == "Investimentos":
 
 elif pagina == "Relatórios":
 
+    from io import BytesIO
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_LEFT, TA_RIGHT, TA_CENTER
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (
+        SimpleDocTemplate,
+        Paragraph,
+        Spacer,
+        Table,
+        TableStyle,
+        PageBreak,
+        KeepTogether
+    )
+
     if not movimentos.empty:
 
         dados = movimentos.copy()
 
         dados["date"] = pd.to_datetime(
-            dados.date,
+            dados["date"],
             errors="coerce"
         )
 
-        data_minima = dados.date.min().date()
-        data_maxima = dados.date.max().date()
+        dados["amount"] = pd.to_numeric(
+            dados["amount"],
+            errors="coerce"
+        ).fillna(0)
 
-        x, y = st.columns(2)
+        dados = dados.dropna(subset=["date"])
 
-        inicio = x.date_input("De", data_minima)
-        fim = y.date_input("Até", data_maxima)
+        if not dados.empty:
 
-        filtrado = dados[
-            (dados.date.dt.date >= inicio)
-            & (dados.date.dt.date <= fim)
-        ]
+            data_minima = dados["date"].min().date()
+            data_maxima = dados["date"].max().date()
 
-        receitas = filtrado.loc[
-            filtrado.type == "Receita", "amount"
-        ].sum()
+            x, y = st.columns(2)
 
-        despesas = filtrado.loc[
-            filtrado.type == "Despesa", "amount"
-        ].sum()
-
-        a, b, c = st.columns(3)
-
-        a.metric("Receitas", dinheiro(receitas))
-        b.metric("Despesas", dinheiro(despesas))
-        c.metric("Resultado", dinheiro(receitas - despesas))
-
-        if not filtrado.empty:
-
-            categorias = filtrado[
-                filtrado.type == "Despesa"
-            ].groupby(
-                "category",
-                as_index=False
-            )["amount"].sum().sort_values(
-                "amount",
-                ascending=False
+            inicio = x.date_input(
+                "De",
+                data_minima,
+                key="relatorio_inicio"
             )
 
-            if not categorias.empty:
-
-                st.markdown("### Despesas por categoria")
-
-                fig = px.bar(
-                    categorias,
-                    x="amount",
-                    y="category",
-                    orientation="h",
-                    color="amount",
-                    color_continuous_scale=[
-                        "#285b58",
-                        "#20c997"
-                    ]
-                )
-
-                fig.update_layout(
-                    xaxis_title="",
-                    yaxis_title="",
-                    coloraxis_showscale=False
-                )
-
-                st.plotly_chart(
-                    configurar_grafico(fig),
-                    use_container_width=True
-                )
-
-            st.download_button(
-                "Baixar relatório CSV",
-                filtrado.to_csv(index=False).encode("utf-8-sig"),
-                "relatorio_nexo.csv",
-                "text/csv"
+            fim = y.date_input(
+                "Até",
+                data_maxima,
+                key="relatorio_fim"
             )
+
+            if inicio > fim:
+                st.error("A data inicial não pode ser posterior à data final.")
+
+            else:
+
+                filtrado = dados[
+                    (dados["date"].dt.date >= inicio)
+                    & (dados["date"].dt.date <= fim)
+                ].copy()
+
+                receitas = filtrado.loc[
+                    filtrado["type"] == "Receita",
+                    "amount"
+                ].sum()
+
+                despesas = filtrado.loc[
+                    filtrado["type"] == "Despesa",
+                    "amount"
+                ].sum()
+
+                resultado = receitas - despesas
+
+                quantidade = len(filtrado)
+
+                st.markdown("### Resumo do período")
+
+                a, b, c = st.columns(3)
+
+                a.metric("Receitas", dinheiro(receitas))
+                b.metric("Despesas", dinheiro(despesas))
+                c.metric("Resultado", dinheiro(resultado))
+
+                if not filtrado.empty:
+
+                    categorias = filtrado[
+                        filtrado["type"] == "Despesa"
+                    ].groupby(
+                        "category",
+                        as_index=False
+                    )["amount"].sum().sort_values(
+                        "amount",
+                        ascending=False
+                    )
+
+                    if not categorias.empty:
+
+                        st.markdown("### Despesas por categoria")
+
+                        fig = px.bar(
+                            categorias,
+                            x="amount",
+                            y="category",
+                            orientation="h",
+                            color="amount",
+                            color_continuous_scale=[
+                                "#285b58",
+                                "#20c997"
+                            ]
+                        )
+
+                        fig.update_layout(
+                            xaxis_title="",
+                            yaxis_title="",
+                            coloraxis_showscale=False
+                        )
+
+                        st.plotly_chart(
+                            configurar_grafico(fig),
+                            use_container_width=True
+                        )
+
+                    # =====================================================
+                    # GERAÇÃO DO PDF PROFISSIONAL
+                    # =====================================================
+
+                    def gerar_relatorio_pdf():
+
+                        buffer = BytesIO()
+
+                        largura, altura = landscape(A4)
+
+                        documento = SimpleDocTemplate(
+                            buffer,
+                            pagesize=landscape(A4),
+                            rightMargin=16 * mm,
+                            leftMargin=16 * mm,
+                            topMargin=25 * mm,
+                            bottomMargin=20 * mm,
+                            title="Relatório Financeiro NEXO",
+                            author="NEXO - Controle Financeiro",
+                            subject="Relatório financeiro familiar"
+                        )
+
+                        # Paleta visual NEXO
+                        NAVY = colors.HexColor("#101D2B")
+                        NAVY_CLARO = colors.HexColor("#1C3042")
+                        VERDE = colors.HexColor("#20C997")
+                        CINZA = colors.HexColor("#64748B")
+                        CINZA_CLARO = colors.HexColor("#F1F5F9")
+                        BRANCO = colors.white
+                        TEXTO = colors.HexColor("#243447")
+                        VERMELHO = colors.HexColor("#DC6262")
+
+                        estilos = getSampleStyleSheet()
+
+                        estilos.add(ParagraphStyle(
+                            name="CapaTituloNexo",
+                            parent=estilos["Title"],
+                            fontName="Helvetica-Bold",
+                            fontSize=27,
+                            leading=33,
+                            textColor=NAVY,
+                            alignment=TA_LEFT,
+                            spaceAfter=8
+                        ))
+
+                        estilos.add(ParagraphStyle(
+                            name="SubtituloNexo",
+                            parent=estilos["Normal"],
+                            fontName="Helvetica",
+                            fontSize=11,
+                            leading=16,
+                            textColor=CINZA,
+                            spaceAfter=15
+                        ))
+
+                        estilos.add(ParagraphStyle(
+                            name="SecaoNexo",
+                            parent=estilos["Heading2"],
+                            fontName="Helvetica-Bold",
+                            fontSize=14,
+                            leading=19,
+                            textColor=NAVY,
+                            spaceBefore=12,
+                            spaceAfter=9
+                        ))
+
+                        estilos.add(ParagraphStyle(
+                            name="TextoNexo",
+                            parent=estilos["Normal"],
+                            fontName="Helvetica",
+                            fontSize=9,
+                            leading=13,
+                            textColor=TEXTO
+                        ))
+
+                        estilos.add(ParagraphStyle(
+                            name="TextoPequenoNexo",
+                            parent=estilos["Normal"],
+                            fontName="Helvetica",
+                            fontSize=7.5,
+                            leading=10,
+                            textColor=CINZA
+                        ))
+
+                        estilos.add(ParagraphStyle(
+                            name="TabelaNexo",
+                            parent=estilos["Normal"],
+                            fontName="Helvetica",
+                            fontSize=8,
+                            leading=10,
+                            textColor=TEXTO
+                        ))
+
+                        estilos.add(ParagraphStyle(
+                            name="TabelaDireitaNexo",
+                            parent=estilos["Normal"],
+                            fontName="Helvetica",
+                            fontSize=8,
+                            leading=10,
+                            textColor=TEXTO,
+                            alignment=TA_RIGHT
+                        ))
+
+                        elementos = []
+
+                        def moeda_pdf(valor):
+                            return (
+                                "R$ "
+                                + f"{valor:,.2f}".replace(",", "X")
+                                .replace(".", ",")
+                                .replace("X", ".")
+                            )
+
+                        def texto_seguro(valor):
+                            if pd.isna(valor):
+                                return "-"
+                            return escape(str(valor))
+
+                        def paragrafo(valor, estilo="TabelaNexo"):
+                            return Paragraph(
+                                texto_seguro(valor),
+                                estilos[estilo]
+                            )
+
+                        def criar_tabela(cabecalho, linhas, larguras):
+
+                            dados_tabela = [cabecalho] + linhas
+
+                            tabela = Table(
+                                dados_tabela,
+                                colWidths=larguras,
+                                repeatRows=1,
+                                hAlign="LEFT"
+                            )
+
+                            tabela.setStyle(TableStyle([
+                                ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+                                ("TEXTCOLOR", (0, 0), (-1, 0), BRANCO),
+                                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+                                ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+                                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                                ("LINEBELOW", (0, 0), (-1, 0), 1, VERDE),
+                                ("LINEBELOW", (0, 1), (-1, -1), 0.4, colors.HexColor("#DCE4EC")),
+                                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                                    BRANCO,
+                                    CINZA_CLARO
+                                ])
+                            ]))
+
+                            return tabela
+
+                        # Cabeçalho e rodapé de todas as páginas
+
+                        def desenhar_pagina(canvas, doc):
+
+                            canvas.saveState()
+
+                            # Faixa superior
+                            canvas.setFillColor(NAVY)
+                            canvas.rect(
+                                0,
+                                altura - 15 * mm,
+                                largura,
+                                15 * mm,
+                                fill=1,
+                                stroke=0
+                            )
+
+                            canvas.setFillColor(VERDE)
+                            canvas.rect(
+                                0,
+                                altura - 15 * mm,
+                                5 * mm,
+                                15 * mm,
+                                fill=1,
+                                stroke=0
+                            )
+
+                            canvas.setFillColor(BRANCO)
+                            canvas.setFont("Helvetica-Bold", 10)
+                            canvas.drawString(
+                                16 * mm,
+                                altura - 9.5 * mm,
+                                "NEXO"
+                            )
+
+                            canvas.setFont("Helvetica", 8)
+                            canvas.drawRightString(
+                                largura - 16 * mm,
+                                altura - 9.5 * mm,
+                                "RELATÓRIO FINANCEIRO"
+                            )
+
+                            # Rodapé
+                            canvas.setStrokeColor(
+                                colors.HexColor("#DCE4EC")
+                            )
+                            canvas.line(
+                                16 * mm,
+                                14 * mm,
+                                largura - 16 * mm,
+                                14 * mm
+                            )
+
+                            canvas.setFillColor(CINZA)
+                            canvas.setFont("Helvetica", 7)
+
+                            canvas.drawString(
+                                16 * mm,
+                                9 * mm,
+                                "NEXO | Controle Financeiro Familiar"
+                            )
+
+                            canvas.drawRightString(
+                                largura - 16 * mm,
+                                9 * mm,
+                                f"Página {doc.page}"
+                            )
+
+                            canvas.restoreState()
+
+                        # =================================================
+                        # CAPA E RESUMO EXECUTIVO
+                        # =================================================
+
+                        elementos.append(Spacer(1, 10 * mm))
+
+                        elementos.append(
+                            Paragraph(
+                                "RELATÓRIO FINANCEIRO",
+                                estilos["CapaTituloNexo"]
+                            )
+                        )
+
+                        elementos.append(
+                            Paragraph(
+                                "Análise consolidada das movimentações financeiras",
+                                estilos["SubtituloNexo"]
+                            )
+                        )
+
+                        periodo = (
+                            inicio.strftime("%d/%m/%Y")
+                            + " até "
+                            + fim.strftime("%d/%m/%Y")
+                        )
+
+                        informacoes = [
+                            [
+                                Paragraph(
+                                    "<b>PERÍODO ANALISADO</b>",
+                                    estilos["TextoPequenoNexo"]
+                                ),
+                                Paragraph(
+                                    "<b>EMITIDO EM</b>",
+                                    estilos["TextoPequenoNexo"]
+                                ),
+                                Paragraph(
+                                    "<b>MOVIMENTAÇÕES</b>",
+                                    estilos["TextoPequenoNexo"]
+                                )
+                            ],
+                            [
+                                Paragraph(
+                                    periodo,
+                                    estilos["TextoNexo"]
+                                ),
+                                Paragraph(
+                                    pd.Timestamp.now().strftime("%d/%m/%Y"),
+                                    estilos["TextoNexo"]
+                                ),
+                                Paragraph(
+                                    str(quantidade),
+                                    estilos["TextoNexo"]
+                                )
+                            ]
+                        ]
+
+                        tabela_info = Table(
+                            informacoes,
+                            colWidths=[
+                                90 * mm,
+                                75 * mm,
+                                75 * mm
+                            ]
+                        )
+
+                        tabela_info.setStyle(TableStyle([
+                            ("BACKGROUND", (0, 0), (-1, -1), CINZA_CLARO),
+                            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#DCE4EC")),
+                            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                            ("TOPPADDING", (0, 0), (-1, -1), 9),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+                            ("LEFTPADDING", (0, 0), (-1, -1), 10)
+                        ]))
+
+                        elementos.append(tabela_info)
+                        elementos.append(Spacer(1, 10 * mm))
+
+                        elementos.append(
+                            Paragraph(
+                                "01 | RESUMO EXECUTIVO",
+                                estilos["SecaoNexo"]
+                            )
+                        )
+
+                        indicadores = [
+                            [
+                                "RECEITAS",
+                                "DESPESAS",
+                                "RESULTADO DO PERÍODO"
+                            ],
+                            [
+                                moeda_pdf(receitas),
+                                moeda_pdf(despesas),
+                                moeda_pdf(resultado)
+                            ]
+                        ]
+
+                        tabela_indicadores = Table(
+                            indicadores,
+                            colWidths=[80 * mm, 80 * mm, 80 * mm]
+                        )
+
+                        tabela_indicadores.setStyle(TableStyle([
+                            ("BACKGROUND", (0, 0), (-1, 0), NAVY_CLARO),
+                            ("TEXTCOLOR", (0, 0), (-1, 0), BRANCO),
+                            ("BACKGROUND", (0, 1), (-1, 1), CINZA_CLARO),
+                            ("TEXTCOLOR", (0, 1), (-1, 1), NAVY),
+                            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                            ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+                            ("FONTSIZE", (0, 0), (-1, 0), 8),
+                            ("FONTSIZE", (0, 1), (-1, 1), 15),
+                            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                            ("TOPPADDING", (0, 0), (-1, -1), 13),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 13),
+                            ("BOX", (0, 0), (-1, -1), 0.5, BRANCO),
+                            ("LINEBELOW", (0, 0), (-1, 0), 2, VERDE)
+                        ]))
+
+                        elementos.append(tabela_indicadores)
+                        elementos.append(Spacer(1, 7 * mm))
+
+                        # Indicadores adicionais
+
+                        if receitas > 0:
+                            percentual_despesas = (
+                                despesas / receitas
+                            ) * 100
+                        else:
+                            percentual_despesas = 0
+
+                        if despesas > 0:
+                            percentual_resultado = (
+                                resultado / receitas
+                            ) * 100 if receitas else 0
+                        else:
+                            percentual_resultado = 0
+
+                        indicadores_secundarios = [
+                            [
+                                "Quantidade de lançamentos",
+                                str(quantidade)
+                            ],
+                            [
+                                "Despesas em relação às receitas",
+                                f"{percentual_despesas:.1f}%"
+                            ],
+                            [
+                                "Margem do resultado",
+                                f"{percentual_resultado:.1f}%"
+                            ]
+                        ]
+
+                        elementos.append(
+                            criar_tabela(
+                                ["INDICADOR", "VALOR"],
+                                indicadores_secundarios,
+                                [170 * mm, 70 * mm]
+                            )
+                        )
+
+                        # =================================================
+                        # ANÁLISE MENSAL
+                        # =================================================
+
+                        elementos.append(
+                            Paragraph(
+                                "02 | EVOLUÇÃO MENSAL",
+                                estilos["SecaoNexo"]
+                            )
+                        )
+
+                        mensal = filtrado.copy()
+
+                        mensal["Mês"] = mensal["date"].dt.strftime("%m/%Y")
+
+                        resumo_mensal = mensal.pivot_table(
+                            index="Mês",
+                            columns="type",
+                            values="amount",
+                            aggfunc="sum",
+                            fill_value=0
+                        )
+
+                        linhas_mensais = []
+
+                        for mes, linha in resumo_mensal.iterrows():
+
+                            valor_receita = linha.get("Receita", 0)
+                            valor_despesa = linha.get("Despesa", 0)
+
+                            linhas_mensais.append([
+                                mes,
+                                moeda_pdf(valor_receita),
+                                moeda_pdf(valor_despesa),
+                                moeda_pdf(valor_receita - valor_despesa)
+                            ])
+
+                        if linhas_mensais:
+
+                            elementos.append(
+                                criar_tabela(
+                                    [
+                                        "MÊS",
+                                        "RECEITAS",
+                                        "DESPESAS",
+                                        "RESULTADO"
+                                    ],
+                                    linhas_mensais,
+                                    [
+                                        48 * mm,
+                                        64 * mm,
+                                        64 * mm,
+                                        64 * mm
+                                    ]
+                                )
+                            )
+
+                        # =================================================
+                        # DESPESAS POR CATEGORIA
+                        # =================================================
+
+                        elementos.append(
+                            Paragraph(
+                                "03 | COMPOSIÇÃO DAS DESPESAS",
+                                estilos["SecaoNexo"]
+                            )
+                        )
+
+                        despesas_categoria = filtrado[
+                            filtrado["type"] == "Despesa"
+                        ].groupby(
+                            "category",
+                            as_index=False
+                        )["amount"].sum().sort_values(
+                            "amount",
+                            ascending=False
+                        )
+
+                        linhas_categoria = []
+
+                        for _, linha in despesas_categoria.iterrows():
+
+                            categoria = texto_seguro(linha["category"])
+                            valor = linha["amount"]
+
+                            participacao = (
+                                valor / despesas * 100
+                            ) if despesas else 0
+
+                            linhas_categoria.append([
+                                Paragraph(categoria, estilos["TabelaNexo"]),
+                                moeda_pdf(valor),
+                                f"{participacao:.1f}%"
+                            ])
+
+                        if linhas_categoria:
+
+                            elementos.append(
+                                criar_tabela(
+                                    [
+                                        "CATEGORIA",
+                                        "VALOR",
+                                        "PARTICIPAÇÃO"
+                                    ],
+                                    linhas_categoria,
+                                    [
+                                        120 * mm,
+                                        60 * mm,
+                                        60 * mm
+                                    ]
+                                )
+                            )
+
+                        else:
+
+                            elementos.append(
+                                Paragraph(
+                                    "Não foram registradas despesas no período.",
+                                    estilos["TextoNexo"]
+                                )
+                            )
+
+                        # =================================================
+                        # DETALHAMENTO DAS MOVIMENTAÇÕES
+                        # =================================================
+
+                        elementos.append(PageBreak())
+
+                        elementos.append(
+                            Paragraph(
+                                "04 | DETALHAMENTO DAS MOVIMENTAÇÕES",
+                                estilos["SecaoNexo"]
+                            )
+                        )
+
+                        elementos.append(
+                            Paragraph(
+                                "Relação completa dos lançamentos registrados no período selecionado.",
+                                estilos["TextoPequenoNexo"]
+                            )
+                        )
+
+                        elementos.append(Spacer(1, 5 * mm))
+
+                        ordem = filtrado.sort_values(
+                            "date",
+                            ascending=True
+                        )
+
+                        linhas_movimentos = []
+
+                        for _, linha in ordem.iterrows():
+
+                            data_formatada = linha["date"].strftime("%d/%m/%Y")
+
+                            descricao = texto_seguro(
+                                linha.get("description", "-")
+                            )
+
+                            categoria = texto_seguro(
+                                linha.get("category", "-")
+                            )
+
+                            tipo = texto_seguro(
+                                linha.get("type", "-")
+                            )
+
+                            valor = moeda_pdf(
+                                float(linha["amount"])
+                            )
+
+                            linhas_movimentos.append([
+                                data_formatada,
+                                Paragraph(descricao, estilos["TabelaNexo"]),
+                                Paragraph(categoria, estilos["TabelaNexo"]),
+                                tipo,
+                                valor
+                            ])
+
+                        if linhas_movimentos:
+
+                            elementos.append(
+                                criar_tabela(
+                                    [
+                                        "DATA",
+                                        "DESCRIÇÃO",
+                                        "CATEGORIA",
+                                        "TIPO",
+                                        "VALOR"
+                                    ],
+                                    linhas_movimentos,
+                                    [
+                                        27 * mm,
+                                        82 * mm,
+                                        48 * mm,
+                                        35 * mm,
+                                        48 * mm
+                                    ]
+                                )
+                            )
+
+                        elementos.append(Spacer(1, 8 * mm))
+
+                        # =================================================
+                        # OBSERVAÇÕES E ENCERRAMENTO
+                        # =================================================
+
+                        elementos.append(
+                            Paragraph(
+                                "05 | OBSERVAÇÕES",
+                                estilos["SecaoNexo"]
+                            )
+                        )
+
+                        observacoes = (
+                            "Este documento apresenta uma consolidação das "
+                            "movimentações cadastradas no NEXO para o período "
+                            "selecionado. Os valores refletem os registros "
+                            "disponíveis no sistema na data de emissão. "
+                            "Recomenda-se conferir os lançamentos com os "
+                            "respectivos comprovantes e extratos financeiros."
+                        )
+
+                        elementos.append(
+                            Paragraph(
+                                observacoes,
+                                estilos["TextoNexo"]
+                            )
+                        )
+
+                        elementos.append(Spacer(1, 10 * mm))
+
+                        assinatura = Table(
+                            [[
+                                Paragraph(
+                                    "<b>NEXO</b><br/>"
+                                    "CONTROLE FINANCEIRO FAMILIAR",
+                                    estilos["TextoNexo"]
+                                ),
+                                Paragraph(
+                                    "Relatório gerado digitalmente.<br/>"
+                                    "Documento para consulta, controle e compartilhamento.",
+                                    estilos["TextoPequenoNexo"]
+                                )
+                            ]],
+                            colWidths=[100 * mm, 140 * mm]
+                        )
+
+                        assinatura.setStyle(TableStyle([
+                            ("BACKGROUND", (0, 0), (-1, -1), CINZA_CLARO),
+                            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#DCE4EC")),
+                            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                            ("TOPPADDING", (0, 0), (-1, -1), 12),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                            ("LEFTPADDING", (0, 0), (-1, -1), 12)
+                        ]))
+
+                        elementos.append(assinatura)
+
+                        documento.build(
+                            elementos,
+                            onFirstPage=desenhar_pagina,
+                            onLaterPages=desenhar_pagina
+                        )
+
+                        buffer.seek(0)
+
+                        return buffer.getvalue()
+
+                    # =====================================================
+                    # BOTÃO DE DOWNLOAD
+                    # =====================================================
+
+                    try:
+
+                        pdf = gerar_relatorio_pdf()
+
+                        st.download_button(
+                            label="📄 Baixar relatório profissional em PDF",
+                            data=pdf,
+                            file_name=(
+                                "NEXO_Relatorio_Financeiro_"
+                                + inicio.strftime("%Y%m%d")
+                                + "_"
+                                + fim.strftime("%Y%m%d")
+                                + ".pdf"
+                            ),
+                            mime="application/pdf",
+                            use_container_width=True
+                        )
+
+                        st.caption(
+                            "Documento PDF pronto para salvar, imprimir ou compartilhar."
+                        )
+
+                    except Exception as erro:
+
+                        st.error(
+                            f"Não foi possível gerar o PDF: {erro}"
+                        )
+
+                else:
+
+                    vazio("Não existem movimentações neste intervalo.")
 
         else:
-            vazio("Não existem movimentações neste intervalo.")
+
+            vazio("Não existem movimentações com datas válidas.")
 
     else:
+
         vazio("Cadastre movimentações para gerar relatórios.")
+
 
 
 # =====================================================
