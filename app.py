@@ -223,9 +223,39 @@ def iniciar_banco():
         )
         """)
 
+        cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS card_invoice_payments (
+            id {id_col},
+            card_name TEXT NOT NULL,
+            invoice_month TEXT NOT NULL,
+            amount REAL NOT NULL,
+            paid_at TEXT NOT NULL,
+            UNIQUE(card_name, invoice_month)
+        )
+        """)
+        cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS card_installments (
+            id {id_col},
+            plan_id INTEGER NOT NULL,
+            card_name TEXT NOT NULL,
+            description TEXT NOT NULL,
+            category TEXT NOT NULL,
+            amount REAL NOT NULL,
+            due_date TEXT NOT NULL,
+            installment_number INTEGER NOT NULL,
+            installment_total INTEGER NOT NULL,
+            responsible TEXT,
+            status TEXT DEFAULT 'Pendente',
+            transaction_id INTEGER
+        )
+        """)
         _garantir_colunas(cursor, "transactions", {
             "description": "TEXT",
-            "account": "TEXT"
+            "account": "TEXT",
+            "payment_method": "TEXT",
+            "card_name": "TEXT",
+            "responsible": "TEXT",
+            "entry_mode": "TEXT DEFAULT 'individual'"
         })
         _garantir_colunas(cursor, "bills", {
             "category": "TEXT",
@@ -805,9 +835,10 @@ elif pagina == "Movimentações":
     mx2.metric("Despesas registradas", dinheiro(mov_total_despesas))
     mx3.metric("Resultado histórico", dinheiro(mov_saldo), delta="Positivo" if mov_saldo >= 0 else "Negativo")
 
-    aba1, aba2 = st.tabs([
+    aba1, aba2, aba3 = st.tabs([
         "＋ Novo lançamento",
-        "Histórico"
+        "Histórico",
+        "Parcelas e faturas"
     ])
 
     with aba1:
@@ -846,6 +877,16 @@ elif pagina == "Movimentações":
                 "Descrição",
                 placeholder="Ex.: supermercado, salário, energia..."
             )
+            x, y = st.columns(2)
+            responsavel = x.selectbox("Responsável", ["Titular", "Cônjuge", "Familiar", "Compartilhado"])
+            forma_pagamento = y.selectbox("Forma de pagamento", ["Dinheiro", "Débito", "Crédito", "Transferência", "Pix", "Outro"])
+            cartao = ""
+            if forma_pagamento == "Crédito":
+                cartoes_cadastrados = consultar("SELECT name FROM credit_cards ORDER BY name")
+                opcoes_cartoes = cartoes_cadastrados["name"].tolist() if not cartoes_cadastrados.empty else []
+                cartao = st.text_input("Nome do cartão", placeholder="Ex.: Nubank, Inter...") if not opcoes_cartoes else st.selectbox("Cartão", opcoes_cartoes + ["＋ Cadastrar outro"])
+                if cartao == "＋ Cadastrar outro":
+                    cartao = st.text_input("Nome do novo cartão", key="novo_cartao_mov")
 
             salvar = st.form_submit_button(
                 "Salvar lançamento",
@@ -858,19 +899,27 @@ elif pagina == "Movimentações":
                 executar(
                     """
                     INSERT INTO transactions
-                    (date,type,category,description,account,amount)
-                    VALUES (?,?,?,?,?,?)
+                    (date,type,category,description,account,amount,payment_method,card_name,responsible,entry_mode)
+                    VALUES (?,?,?,?,?,?,?,?,?,?)
                     """,
                     (
                         data.isoformat(),
                         tipo,
                         categoria,
                         descricao,
-                        conta,
-                        float(valor)
+                        (cartao if forma_pagamento == "Crédito" and cartao else conta),
+                        float(valor),
+                        forma_pagamento,
+                        (cartao if forma_pagamento == "Crédito" else ""),
+                        responsavel,
+                        "individual"
                     )
                 )
 
+                if forma_pagamento == "Crédito" and cartao:
+                    existente_cartao = consultar("SELECT id FROM credit_cards WHERE lower(name)=lower(?)", (cartao,))
+                    if existente_cartao.empty:
+                        executar("INSERT INTO credit_cards (name,card_limit,used_amount,notes) VALUES (?,?,?,?)", (cartao, 0, 0, ""))
                 st.success("Lançamento salvo.")
                 st.rerun()
 
@@ -1059,6 +1108,93 @@ elif pagina == "Movimentações":
 
         else:
             vazio("Nenhum lançamento salvo ainda.")
+
+
+    with aba3:
+        st.markdown("#### Cadastrar compra parcelada")
+        st.caption("As parcelas ficam programadas. Ao quitar a fatura, o ORION registra cada parcela como despesa uma única vez; o pagamento da fatura não cria outra despesa.")
+        with st.form("form_plano_parcelado", clear_on_submit=True):
+            c1, c2 = st.columns(2)
+            desc_parcela = c1.text_input("Descrição da compra", placeholder="Ex.: celular")
+            cartao_parcela = c2.text_input("Cartão", placeholder="Ex.: Nubank")
+            c1, c2, c3 = st.columns(3)
+            categoria_parcela = c1.selectbox("Categoria da despesa", CATEGORIAS_MOVIMENTO)
+            valor_parcela = c2.number_input("Valor de cada parcela (R$)", min_value=0.01, value=100.0, step=10.0)
+            qtd_parcelas = c3.number_input("Quantidade de parcelas", min_value=1, max_value=120, value=10, step=1)
+            c1, c2 = st.columns(2)
+            primeira_data = c1.date_input("Vencimento da 1ª parcela", date.today())
+            responsavel_parcela = c2.selectbox("Responsável", ["Titular", "Cônjuge", "Familiar", "Compartilhado"], key="resp_parcela")
+            criar_plano = st.form_submit_button("Programar todas as parcelas", type="primary")
+            if criar_plano:
+                if not desc_parcela.strip() or not cartao_parcela.strip():
+                    st.error("Informe a descrição e o cartão.")
+                else:
+                    plano = executar("INSERT INTO credit_cards (name,card_limit,used_amount,notes) SELECT ?,0,0,'' WHERE NOT EXISTS (SELECT 1 FROM credit_cards WHERE lower(name)=lower(?))", (cartao_parcela.strip(), cartao_parcela.strip()))
+                    with conectar() as banco:
+                        cur = banco.cursor()
+                        cur.execute(_sql("SELECT COALESCE(MAX(plan_id),0)+1 FROM card_installments"))
+                        plan_id = int(cur.fetchone()[0])
+                        for n in range(int(qtd_parcelas)):
+                            mes = primeira_data.month - 1 + n
+                            ano = primeira_data.year + mes // 12
+                            mes = mes % 12 + 1
+                            import calendar
+                            dia = min(primeira_data.day, calendar.monthrange(ano, mes)[1])
+                            venc = date(ano, mes, dia).isoformat()
+                            cur.execute(_sql("INSERT INTO card_installments (plan_id,card_name,description,category,amount,due_date,installment_number,installment_total,responsible,status) VALUES (?,?,?,?,?,?,?,?,?,?)"), (plan_id, cartao_parcela.strip(), desc_parcela.strip(), categoria_parcela, float(valor_parcela), venc, n+1, int(qtd_parcelas), responsavel_parcela, "Pendente"))
+                        banco.commit()
+                    st.success(f"{int(qtd_parcelas)} parcelas programadas para {cartao_parcela}.")
+                    st.rerun()
+
+        st.divider()
+        st.markdown("#### Faturas do cartão — quitar sem duplicar despesas")
+        cartoes_agenda = consultar("SELECT DISTINCT card_name FROM card_installments WHERE status='Pendente' UNION SELECT DISTINCT card_name FROM transactions WHERE COALESCE(card_name,'')<>'' ORDER BY card_name")
+        nomes_cartoes = cartoes_agenda["card_name"].dropna().tolist() if not cartoes_agenda.empty else []
+        if nomes_cartoes:
+            cartao_fatura = st.selectbox("Cartão da fatura", nomes_cartoes, key="cartao_quitacao")
+            pendentes_cartao = consultar("SELECT * FROM card_installments WHERE card_name=? AND status='Pendente' ORDER BY due_date", (cartao_fatura,))
+            compras_cartao_todas = consultar("SELECT date FROM transactions WHERE card_name=? AND type='Despesa'", (cartao_fatura,))
+            meses = {str(x)[:7] for x in pendentes_cartao["due_date"].tolist()} if not pendentes_cartao.empty else set()
+            if not compras_cartao_todas.empty:
+                meses.update(str(x)[:7] for x in compras_cartao_todas["date"].tolist() if x)
+            if meses:
+                mes_fatura = st.selectbox("Mês de referência", sorted(meses), key="mes_fatura")
+                itens_fatura = pendentes_cartao[pendentes_cartao["due_date"].astype(str).str.startswith(mes_fatura)] if not pendentes_cartao.empty else pd.DataFrame(columns=["amount","description","category","due_date","installment_number","installment_total","id","responsible"])
+                compras_mes = consultar("SELECT date,description,category,amount,entry_mode FROM transactions WHERE card_name=? AND type='Despesa' AND date LIKE ?", (cartao_fatura, f"{mes_fatura}%"))
+                compras_individuais = compras_mes[compras_mes["entry_mode"].fillna("individual") != "parcela_cartao"] if not compras_mes.empty else pd.DataFrame()
+                total_parcelas = float(itens_fatura["amount"].sum())
+                total_compras = float(compras_individuais["amount"].sum()) if not compras_individuais.empty else 0.0
+                total_fatura = total_parcelas + total_compras
+                st.metric("Total identificado para esta fatura", dinheiro(total_fatura))
+                if not itens_fatura.empty:
+                    st.caption("Parcelas programadas ainda pendentes")
+                    st.dataframe(itens_fatura[["description","category","amount","due_date","installment_number","installment_total"]], hide_index=True, use_container_width=True)
+                if not compras_individuais.empty:
+                    st.caption("Compras individuais já registradas como despesas (não serão lançadas novamente)")
+                    st.dataframe(compras_individuais[["date","description","category","amount"]], hide_index=True, use_container_width=True)
+                pagamento_existente = consultar("SELECT id,amount,paid_at FROM card_invoice_payments WHERE card_name=? AND invoice_month=?", (cartao_fatura, mes_fatura))
+                if not pagamento_existente.empty:
+                    st.success(f"Fatura marcada como paga em {pagamento_existente.iloc[0]['paid_at']}. Valor confirmado: {dinheiro(pagamento_existente.iloc[0]['amount'])}.")
+                else:
+                    confirma_fatura = st.checkbox("Confirmo que paguei a fatura deste cartão. Compras individuais já estão contabilizadas e só as parcelas pendentes serão lançadas agora.", key=f"confirma_fatura_{cartao_fatura}_{mes_fatura}")
+                    if st.button("Confirmar pagamento da fatura", type="primary", disabled=not confirma_fatura):
+                        with conectar() as banco:
+                            cur = banco.cursor()
+                            for _, item in itens_fatura.iterrows():
+                                cur.execute(_sql("INSERT INTO transactions (date,type,category,description,account,amount,payment_method,card_name,responsible,entry_mode) VALUES (?,?,?,?,?,?,?,?,?,?)"), (str(item["due_date"]), "Despesa", str(item["category"]), f"{item['description']} — parcela {int(item['installment_number'])}/{int(item['installment_total'])}", cartao_fatura, float(item["amount"]), "Crédito", cartao_fatura, str(item.get("responsible") or ""), "parcela_cartao"))
+                                cur.execute(_sql("UPDATE card_installments SET status='Paga' WHERE id=? AND status='Pendente'"), (int(item["id"]),))
+                            cur.execute(_sql("INSERT INTO card_invoice_payments (card_name,invoice_month,amount,paid_at) VALUES (?,?,?,?)"), (cartao_fatura, mes_fatura, total_fatura, date.today().isoformat()))
+                            banco.commit()
+                        st.success("Fatura quitada. Nenhuma segunda despesa foi criada para as compras individuais.")
+                        st.rerun()
+            else:
+                st.info("Não há despesas ou parcelas registradas para este cartão.")
+        else:
+            st.info("Cadastre uma compra parcelada ou uma movimentação no crédito para começar.")
+        agenda = consultar("SELECT * FROM card_installments ORDER BY due_date")
+        if not agenda.empty:
+            st.markdown("#### Agenda completa de parcelas")
+            st.dataframe(agenda[["card_name","description","category","amount","due_date","installment_number","installment_total","status"]], hide_index=True, use_container_width=True)
 
 
 # =====================================================
