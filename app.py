@@ -73,6 +73,32 @@ hr{border-color:var(--line)}
 [data-testid="stSidebar"] [role="radiogroup"] label:hover{background:rgba(32,224,160,.09)}
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:rgba(32,224,160,.13)}
 [data-testid="stPlotlyChart"]{background:linear-gradient(145deg,rgba(17,34,51,.72),rgba(10,24,39,.55));border:1px solid var(--line);border-radius:18px;padding:8px}
+
+.orion-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px;padding:5px 2px}
+.welcome-title{font:800 clamp(26px,3vw,38px) 'Manrope',sans-serif;letter-spacing:-1.2px;color:#f2fffb}
+.welcome-dollar{display:inline-block;color:#20e0a0;text-shadow:0 0 22px rgba(32,224,160,.7);animation:orionPulse 3s ease-in-out infinite}
+.welcome-copy{color:#8ca3b5;font-size:14px;margin-top:3px}
+.welcome-date,.hero-chip{font-size:11px;letter-spacing:1px;color:#a9c6cf;background:rgba(80,217,232,.08);border:1px solid rgba(80,217,232,.18);border-radius:999px;padding:9px 13px;white-space:nowrap}
+.hero-premium{padding:25px 28px;background:radial-gradient(ellipse at 88% 18%,rgba(32,224,160,.24),transparent 34%),linear-gradient(120deg,#17364a,#0b1c2d 75%);border-color:rgba(32,224,160,.32)}
+.hero-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero-note{position:relative;z-index:1;color:#8199a9;font-size:11px;max-width:850px;margin-top:12px;line-height:1.5}
+.orion-metric{height:100%;min-height:118px;border-radius:19px;padding:17px 18px;background:linear-gradient(145deg,rgba(22,43,62,.97),rgba(11,27,43,.97));border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.orion-metric:hover{transform:translateY(-3px);border-color:rgba(32,224,160,.42)}
+.metric-head{display:flex;align-items:center;gap:9px;color:#8fa9b8;font-size:12px}.metric-head span{font-size:19px;color:#20e0a0}
+.metric-value{font:800 clamp(17px,1.6vw,23px) 'Manrope',sans-serif;color:#f1fffb;margin-top:13px;overflow-wrap:anywhere}
+.metric-foot{font-size:10px;color:#71899a;margin-top:5px}
+.metric-expense .metric-head span,.metric-expense .metric-value{color:#ff7188}.metric-invest .metric-head span,.metric-invest .metric-value{color:#50d9e8}.metric-negative .metric-head span,.metric-negative .metric-value{color:#ff7188}.metric-income .metric-head span,.metric-income .metric-value,.metric-positive .metric-head span,.metric-positive .metric-value{color:#20e0a0}
+.goal-card{display:flex;align-items:center;gap:18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#142c40,#0c1d2e)}
+.goal-ring{--progress:0%;width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#20e0a0 var(--progress),rgba(105,140,160,.17) 0);box-shadow:0 0 25px rgba(32,224,160,.14)}
+.goal-ring-inner{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:#102438;color:#eafff8;font:800 22px 'Manrope'}
+.goal-values{display:flex;flex-direction:column;gap:5px;min-width:0}.goal-values small{font-size:9px;letter-spacing:1px;color:#82a0b0}.goal-values strong{font:800 21px 'Manrope';color:#f1fffb}.goal-values span{font-size:12px;color:#8ca3b5}
+.goal-track,.card-track,.category-track{height:7px;border-radius:99px;background:rgba(130,160,180,.16);overflow:hidden;margin-top:13px}.goal-track span,.card-track span,.category-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#00a879,#55f0bc);box-shadow:0 0 12px rgba(32,224,160,.3)}
+.card-line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin:8px 0;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#142b40,#0d1e30)}.card-line>div{flex:1;min-width:0}.card-line b{display:block;color:#eaf8f5}.card-line small{display:block;color:#8ca3b5;font-size:11px;margin-top:4px}.card-line>strong{color:#20e0a0;white-space:nowrap;font-size:14px}.card-track{margin-top:9px;height:5px}
+.category-card{padding:15px;border-radius:16px;background:linear-gradient(145deg,#142b40,#0c1c2c);border:1px solid var(--line);min-height:142px;margin-bottom:10px}.category-icon{color:#20e0a0;font-size:18px;margin-bottom:8px}.category-card b,.category-card strong{display:block;color:#edf7f6}.category-card strong{font-size:16px;margin-top:8px}.category-card small{font-size:10px;color:#8ca3b5}
+.transaction-row{display:flex;align-items:center;gap:13px;padding:12px 15px;margin:7px 0;border-radius:14px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(20,39,58,.96),rgba(12,27,43,.96));box-shadow:var(--shadow)}.transaction-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;font-size:19px;font-weight:800}.transaction-icon.income{color:#20e0a0;background:rgba(32,224,160,.12)}.transaction-icon.expense{color:#ff7188;background:rgba(255,101,125,.12)}.transaction-info{flex:1;min-width:0}.transaction-info b{display:block;color:#edf7f6;font-size:13px}.transaction-info small{display:block;color:#8ca3b5;font-size:11px;margin-top:3px}.transaction-row>strong{font-size:13px;white-space:nowrap}
+.section-inline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 7px;padding:15px 17px;border-radius:15px;background:linear-gradient(145deg,#142b40,#0c1c2c);border:1px solid var(--line)}.section-inline b{color:#edf7f6}.section-inline span{color:#20e0a0;font-weight:750;font-size:13px}
+@media(max-width:700px){.orion-welcome{align-items:flex-start;flex-direction:column}.welcome-date{align-self:flex-start}.hero-premium{padding:20px}.hero-value{font-size:30px}.transaction-row{gap:9px;padding:10px}.transaction-row>strong{font-size:11px}.goal-ring{width:84px;height:84px;flex-basis:84px}.goal-ring-inner{width:66px;height:66px;font-size:18px}.card-line{align-items:flex-start;flex-direction:column}}
+
 @keyframes orionPulse{0%,100%{box-shadow:0 0 18px rgba(32,224,160,.25)}50%{box-shadow:0 0 34px rgba(32,224,160,.55)}}
 @keyframes dollarFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(13px) rotate(5deg)}}
 @keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -176,6 +202,23 @@ def iniciar_banco():
             kind TEXT,
             institution TEXT,
             amount REAL NOT NULL,
+            notes TEXT
+        )
+        """)
+
+        # Estruturas complementares opcionais. Não alteram nem removem dados existentes.
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS orion_settings (
+            setting_key TEXT PRIMARY KEY,
+            setting_value TEXT
+        )
+        """)
+        cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS credit_cards (
+            id {id_col},
+            name TEXT NOT NULL,
+            card_limit REAL NOT NULL DEFAULT 0,
+            used_amount REAL NOT NULL DEFAULT 0,
             notes TEXT
         )
         """)
@@ -377,13 +420,13 @@ with st.sidebar:
         ],
         label_visibility="visible"
     )
-    pagina = pagina_menu.split("  ", 1)[1]
+    pagina = st.session_state.pop("orion_nav_target", pagina_menu.split("  ", 1)[1])
 
     st.divider()
 
     demonstracao = st.toggle(
         "Visualizar dados demonstrativos",
-        value=True,
+        value=False,
         help="Exemplos fictícios para visualizar o sistema. Não são gravados."
     )
 
@@ -541,13 +584,15 @@ if demonstracao:
 
 
 # =====================================================
-# VISÃO GERAL
+# VISÃO GERAL — DASHBOARD ORION
 # =====================================================
 
 if pagina == "Visão geral":
-
     hoje = date.today()
     base = movimentos_tela.copy()
+    inv_base = investimentos_tela.copy()
+    bills_base = contas_tela.copy()
+
     if not base.empty:
         base["date"] = pd.to_datetime(base["date"], errors="coerce")
         base["amount"] = pd.to_numeric(base["amount"], errors="coerce").fillna(0)
@@ -555,93 +600,194 @@ if pagina == "Visão geral":
         data_ini = base["date"].min().date()
         data_fim = base["date"].max().date()
     else:
-        data_ini = hoje.replace(day=1)
-        data_fim = hoje
+        data_ini, data_fim = hoje.replace(day=1), hoje
 
-    st.markdown("### Personalize sua visão")
-    f1, f2 = st.columns([1, 1.6])
-    with f1:
-        periodo = st.date_input("Período de análise", value=(data_ini, data_fim), key="visao_periodo")
-    topicos = ["Patrimônio", "Resumo do período", "Contas a pagar", "Investimentos", "Fluxo financeiro", "Despesas por categoria", "Atividades recentes"]
-    with f2:
-        escolhidos = st.multiselect("O que deseja visualizar?", topicos, default=topicos, key="visao_topicos")
+    st.markdown(f"""
+    <div class="orion-welcome">
+      <div><div class="kicker">ORION / CENTRAL FINANCEIRA</div>
+      <div class="welcome-title">Olá, família <span class="welcome-dollar">$</span></div>
+      <div class="welcome-copy">Aqui está o panorama financeiro consolidado dos seus registros.</div></div>
+      <div class="welcome-date">{hoje.strftime('%d/%m/%Y')}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    if isinstance(periodo, tuple) and len(periodo) == 2:
+    with st.container(border=True):
+        st.markdown("#### Personalize seu painel")
+        f1, f2 = st.columns([1, 1.5])
+        with f1:
+            periodo = st.date_input("Período de análise", value=(data_ini, data_fim), key="visao_periodo")
+        topicos = ["Patrimônio", "Indicadores", "Evolução patrimonial", "Despesas por categoria", "Meta de economia", "Cartões", "Categorias", "Atividades recentes", "Contas a pagar", "Investimentos"]
+        with f2:
+            escolhidos = st.multiselect("Blocos visíveis", topicos, default=topicos, key="visao_topicos")
+
+    if isinstance(periodo, (tuple, list)) and len(periodo) == 2:
         inicio_filtro, fim_filtro = periodo
     else:
         inicio_filtro, fim_filtro = data_ini, data_fim
+    if inicio_filtro > fim_filtro:
+        st.warning("A data inicial precisa ser anterior à data final.")
+        st.stop()
 
-    filtrados = base[(base["date"].dt.date >= inicio_filtro) & (base["date"].dt.date <= fim_filtro)].copy() if not base.empty else base
-    receitas = filtrados.loc[filtrados["type"] == "Receita", "amount"].sum() if not filtrados.empty else 0
-    despesas = filtrados.loc[filtrados["type"] == "Despesa", "amount"].sum() if not filtrados.empty else 0
+    filtrados = base[(base["date"].dt.date >= inicio_filtro) & (base["date"].dt.date <= fim_filtro)].copy() if not base.empty else base.copy()
+    receitas = float(filtrados.loc[filtrados["type"] == "Receita", "amount"].sum()) if not filtrados.empty else 0.0
+    despesas = float(filtrados.loc[filtrados["type"] == "Despesa", "amount"].sum()) if not filtrados.empty else 0.0
     saldo_periodo = receitas - despesas
-    saldo_acumulado = (base.loc[base["type"] == "Receita", "amount"].sum() - base.loc[base["type"] == "Despesa", "amount"].sum()) if not base.empty else 0
-    total_investido = investimentos_tela["amount"].sum() if not investimentos_tela.empty else 0
-    pendente = contas_tela.loc[contas_tela["status"] == "Pendente", "amount"].sum() if not contas_tela.empty else 0
-    datas_contas = pd.to_datetime(contas_tela["due_date"], errors="coerce") if not contas_tela.empty else pd.Series(dtype="datetime64[ns]")
-    vencido = contas_tela[(contas_tela["status"] == "Pendente") & (datas_contas.dt.date < hoje)]["amount"].sum() if not contas_tela.empty else 0
+    total_investido = float(pd.to_numeric(inv_base.get("amount", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()) if not inv_base.empty else 0.0
+    saldo_historico = float(base.loc[base["type"] == "Receita", "amount"].sum() - base.loc[base["type"] == "Despesa", "amount"].sum()) if not base.empty else 0.0
+    # Patrimônio líquido não é inferido: a base atual não armazena saldos iniciais/atuais
+    # de contas, transferências identificadas nem o conjunto de ativos e passivos.
 
     if "Patrimônio" in escolhidos:
-        st.markdown(f'''<div class="hero"><div class="hero-label">Patrimônio acompanhado</div><div class="hero-value">{dinheiro(saldo_acumulado + total_investido)}</div><div class="hero-foot">Visão consolidada da família</div><div style="color:#718096;font-size:12px;margin-top:14px">Saldo acumulado estimado + investimentos cadastrados</div></div>''', unsafe_allow_html=True)
+        st.markdown(f"""
+        <div class="hero hero-premium">
+          <div class="hero-topline"><span class="hero-label">PATRIMÔNIO REGISTRADO · ESTIMATIVA</span><span class="hero-chip">VISÃO FAMILIAR</span></div>
+          <div class="hero-value">Em consolidação</div>
+          <div class="hero-foot">Investimentos registrados: {dinheiro(total_investido)} · Resultado líquido histórico: {dinheiro(saldo_historico)}</div>
+          <div class="hero-note">O patrimônio líquido familiar não pode ser calculado com segurança apenas com movimentações e aportes: faltam saldos iniciais/atuais das contas, identificação de transferências e demais ativos e passivos. Os indicadores abaixo permanecem separados para evitar dupla contagem.</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    if "Resumo do período" in escolhidos:
+    if "Indicadores" in escolhidos:
         st.markdown("### Resumo do período")
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Receitas", dinheiro(receitas))
-        cor_resultado = "#20e0a0" if saldo_periodo >= 0 else "#ff657d"
-        c2.markdown(f'''<div class="panel"><div style="color:#718096;font-size:13px">Despesas</div><div style="color:#dc4255;font-size:25px;font-weight:800;margin-top:5px">− {dinheiro(despesas)}</div></div>''', unsafe_allow_html=True)
-        c3.markdown(f'''<div class="panel"><div style="color:#718096;font-size:13px">Resultado</div><div style="color:{cor_resultado};font-size:25px;font-weight:800;margin-top:5px">{dinheiro(saldo_periodo)}</div><div style="color:#718096;font-size:11px;margin-top:4px">{"Superávit" if saldo_periodo >= 0 else "Déficit"}</div></div>''', unsafe_allow_html=True)
+        c1,c2,c3,c4 = st.columns(4)
+        metrics = [
+            (c1,"↙","Receitas",dinheiro(receitas),"metric-income"),
+            (c2,"↗","Despesas",dinheiro(despesas),"metric-expense"),
+            (c3,"◈","Investimentos",dinheiro(total_investido),"metric-invest"),
+            (c4,"＝","Saldo do período",dinheiro(saldo_periodo),"metric-positive" if saldo_periodo>=0 else "metric-negative")]
+        for col,ico,label,value,cls in metrics:
+            col.markdown(f'<div class="orion-metric {cls}"><div class="metric-head"><span>{ico}</span><small>{label}</small></div><div class="metric-value">{value}</div><div class="metric-foot">Período selecionado</div></div>',unsafe_allow_html=True)
 
-    blocos = []
-    if "Contas a pagar" in escolhidos: blocos.append(("Contas pendentes", dinheiro(pendente)))
-    if "Investimentos" in escolhidos: blocos.append(("Investimentos", dinheiro(total_investido)))
-    if blocos:
-        cols = st.columns(len(blocos))
-        for col, (rotulo, valor) in zip(cols, blocos):
-            col.metric(rotulo, valor)
-        if "Contas a pagar" in escolhidos and vencido > 0:
-            st.warning(f"Existem {dinheiro(vencido)} em contas vencidas.")
-
-    left, right = st.columns([1.35, 1])
-    if "Fluxo financeiro" in escolhidos:
-        with left:
-            st.markdown("### Fluxo financeiro")
-            if not filtrados.empty:
-                graf = filtrados.copy()
-                graf["Mês"] = graf["date"].dt.to_period("M").astype(str)
-                mensal = graf.groupby(["Mês", "type"], as_index=False)["amount"].sum()
-                fig = px.bar(mensal, x="Mês", y="amount", color="type", barmode="group", color_discrete_map={"Receita":"#20e0a0", "Despesa":"#ff657d"})
-                fig.update_layout(xaxis_title="", yaxis_title="", legend_title="")
-                st.plotly_chart(configurar_grafico(fig), width="stretch")
+    # Evolução acumulada demonstrativa do saldo transacional: sem saldo de abertura.
+    if "Evolução patrimonial" in escolhidos:
+        st.markdown("### Evolução do patrimônio registrado")
+        st.caption("Linha de saldo líquido acumulado das movimentações registradas, sem saldo inicial. Investimentos são exibidos separadamente para evitar dupla contagem de aportes.")
+        if not base.empty:
+            serie = base.copy().sort_values("date")
+            serie["impacto"] = serie.apply(lambda r: float(r["amount"]) if r["type"] == "Receita" else -float(r["amount"]) if r["type"] == "Despesa" else 0.0, axis=1)
+            serie["Saldo líquido acumulado"] = serie["impacto"].cumsum()
+            serie["Data"] = serie["date"]
+            serie = serie[(serie["Data"].dt.date >= inicio_filtro) & (serie["Data"].dt.date <= fim_filtro)]
+            if not serie.empty:
+                fig = px.area(serie, x="Data", y="Saldo líquido acumulado", markers=True)
+                fig.update_traces(line=dict(color="#20e0a0",width=3), fillcolor="rgba(32,224,160,.16)", marker=dict(size=5,color="#70f5c4"), hovertemplate="%{x|%d/%m/%Y}<br>Saldo acumulado: R$ %{y:,.2f}<extra></extra>")
+                fig.update_layout(showlegend=False,xaxis_title="",yaxis_title="Saldo registrado (R$)",hovermode="x unified")
+                st.plotly_chart(configurar_grafico(fig),width="stretch",config={"displayModeBar":False,"responsive":True})
             else:
-                vazio("Não há movimentações no período selecionado.")
+                vazio("Não há movimentações dentro do período selecionado.")
+        else:
+            vazio("Cadastre movimentações para visualizar a evolução registrada.")
 
+    left,right = st.columns([1.15,1])
     if "Despesas por categoria" in escolhidos:
-        with right:
+        with left:
             st.markdown("### Despesas por categoria")
             gastos = filtrados[filtrados["type"] == "Despesa"] if not filtrados.empty else pd.DataFrame()
             if not gastos.empty:
-                cats = gastos.groupby("category", as_index=False)["amount"].sum()
-                fig = px.pie(cats, names="category", values="amount", hole=.68, color_discrete_sequence=["#20e0a0", "#50d9e8", "#e8b65c", "#ff657d", "#9d8bff", "#4b9ed0"])
-                fig.update_layout(margin=dict(l=0,r=0,t=10,b=0), legend_title="")
-                st.plotly_chart(fig, width="stretch")
+                cats = gastos.groupby("category",as_index=False)["amount"].sum().sort_values("amount",ascending=False)
+                fig = px.treemap(cats,path=["category"],values="amount",color="amount",color_continuous_scale=[[0,"#145b58"],[.5,"#13a987"],[1,"#70f0c4"]])
+                fig.update_traces(texttemplate="<b>%{label}</b><br>R$ %{value:,.2f}<br>%{percentRoot:.1%}",hovertemplate="%{label}<br>Valor: R$ %{value:,.2f}<br>Participação: %{percentRoot:.1%}<extra></extra>",marker=dict(line=dict(color="#0b1a2a",width=3)))
+                fig.update_layout(margin=dict(l=4,r=4,t=8,b=4),coloraxis_showscale=False)
+                st.plotly_chart(fig,width="stretch",config={"displayModeBar":False,"responsive":True})
             else:
                 vazio("Não há despesas no período selecionado.")
 
-    if "Atividades recentes" in escolhidos:
-        st.markdown("### Atividades recentes")
-        if not filtrados.empty:
-            recentes = filtrados.sort_values("date", ascending=False).head(10)
-            for _, item in recentes.iterrows():
-                entrada = item["type"] == "Receita"
-                cor = "#079b72" if entrada else "#dc4255"
-                sinal = "+" if entrada else "−"
-                data_txt = item["date"].strftime("%d/%m/%Y")
-                desc = str(item.get("description") or "Movimentação")
-                cat = str(item.get("category") or "Sem categoria")
-                st.markdown(f'''<div style="display:flex;align-items:center;gap:14px;background:linear-gradient(145deg,rgba(20,39,58,.96),rgba(12,27,43,.96));border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin:8px 0;box-shadow:var(--shadow)"><div style="width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:{'#0f3d2e' if entrada else '#471d26'};display:flex;align-items:center;justify-content:center;color:{cor};font-size:20px;font-weight:800">{'↙' if entrada else '↗'}</div><div style="flex:1;min-width:0"><div style="font-weight:750;color:#edf7f6">{desc}</div><div style="font-size:12px;color:#8ca3b5">{cat} · {data_txt}</div></div><div style="font-weight:800;color:{cor};white-space:nowrap">{sinal} {dinheiro(item['amount'])}</div></div>''', unsafe_allow_html=True)
+    if "Meta de economia" in escolhidos:
+        with right:
+            st.markdown("### Meta de economia")
+            cfg = consultar("SELECT setting_value FROM orion_settings WHERE setting_key=?",("savings_goal",))
+            meta_atual = float(cfg.iloc[0]["setting_value"]) if not cfg.empty and cfg.iloc[0]["setting_value"] else 0.0
+            acumulado_meta = max(0.0,saldo_historico)
+            with st.form("form_meta_economia"):
+                nova_meta = st.number_input("Defina sua meta (R$)",min_value=0.0,value=meta_atual,step=500.0,key="goal_input")
+                salvar_meta = st.form_submit_button("Salvar meta",type="primary",width="stretch")
+                if salvar_meta:
+                    existe = consultar("SELECT setting_key FROM orion_settings WHERE setting_key=?",("savings_goal",))
+                    if existe.empty:
+                        executar("INSERT INTO orion_settings (setting_key,setting_value) VALUES (?,?)",("savings_goal",str(nova_meta)))
+                    else:
+                        executar("UPDATE orion_settings SET setting_value=? WHERE setting_key=?",(str(nova_meta),"savings_goal"))
+                    st.success("Meta atualizada.")
+                    st.rerun()
+            percentual = min(100.0,(acumulado_meta/meta_atual*100)) if meta_atual>0 else 0.0
+            st.markdown(f"""<div class="goal-card"><div class="goal-ring" style="--progress:{percentual:.2f}%"><div class="goal-ring-inner">{percentual:.0f}%</div></div><div class="goal-values"><small>ECONOMIA LÍQUIDA REGISTRADA</small><strong>{dinheiro(acumulado_meta)}</strong><span>Meta: {dinheiro(meta_atual)}</span></div></div><div class="goal-track"><span style="width:{percentual:.2f}%"></span></div>""",unsafe_allow_html=True)
+            st.caption("Acumulado calculado pelo saldo líquido histórico de receitas menos despesas. Não representa uma conta poupança separada.")
+
+    if "Cartões" in escolhidos:
+        st.markdown("### Cartões e disponibilidade")
+        cartoes = consultar("SELECT * FROM credit_cards ORDER BY id DESC")
+        with st.expander("＋ Cadastrar cartão / atualizar disponibilidade"):
+            with st.form("form_cartao"):
+                nome_cartao = st.text_input("Identificação do cartão")
+                limite_cartao = st.number_input("Limite total (R$)",min_value=0.0,value=0.0,step=100.0)
+                usado_cartao = st.number_input("Valor utilizado (R$)",min_value=0.0,value=0.0,step=100.0)
+                nota_cartao = st.text_input("Observações")
+                salvar_cartao = st.form_submit_button("Salvar cartão",type="primary")
+                if salvar_cartao:
+                    if not nome_cartao.strip():
+                        st.error("Informe a identificação do cartão.")
+                    elif usado_cartao > limite_cartao:
+                        st.error("O valor utilizado não pode superar o limite informado.")
+                    else:
+                        executar("INSERT INTO credit_cards (name,card_limit,used_amount,notes) VALUES (?,?,?,?)",(nome_cartao.strip(),float(limite_cartao),float(usado_cartao),nota_cartao))
+                        st.success("Cartão cadastrado.")
+                        st.rerun()
+        if not cartoes.empty:
+            for _,card in cartoes.iterrows():
+                limite=float(card["card_limit"] or 0); usado=float(card["used_amount"] or 0); disponivel=max(0,limite-usado); uso=min(100,usado/limite*100) if limite else 0
+                st.markdown(f"""<div class="card-line"><div><b>{card['name']}</b><small>Limite {dinheiro(limite)} · Utilizado {dinheiro(usado)}</small><div class="card-track"><span style="width:{uso:.1f}%"></span></div></div><strong>{dinheiro(disponivel)}<small> disponível</small></strong></div>""",unsafe_allow_html=True)
+            with st.expander("Remover cartão cadastrado"):
+                opcoes={f"{int(r['id'])} · {r['name']}":int(r['id']) for _,r in cartoes.iterrows()}
+                escolha=st.selectbox("Cartão",list(opcoes),key="card_delete_select")
+                if st.button("Excluir cartão",key="card_delete_btn"):
+                    executar("DELETE FROM credit_cards WHERE id=?",(opcoes[escolha],))
+                    st.rerun()
         else:
-            vazio("Ainda não há movimentações neste período.")
+            vazio("Nenhum cartão cadastrado. Cadastre um cartão para acompanhar limite e disponibilidade.")
+
+    if "Categorias" in escolhidos:
+        st.markdown("### Categorias de despesas")
+        if not filtrados.empty:
+            categorias = filtrados[filtrados["type"]=="Despesa"].groupby("category",as_index=False)["amount"].sum().sort_values("amount",ascending=False)
+        else:
+            categorias = pd.DataFrame()
+        if not categorias.empty:
+            cols=st.columns(min(4,len(categorias)))
+            max_cat=float(categorias["amount"].max()) or 1
+            for i,(_,cat) in enumerate(categorias.iterrows()):
+                with cols[i%len(cols)]:
+                    pct=float(cat["amount"])/despesas*100 if despesas else 0
+                    st.markdown(f"""<div class="category-card"><div class="category-icon">◈</div><b>{cat['category']}</b><strong>{dinheiro(cat['amount'])}</strong><div class="category-track"><span style="width:{float(cat['amount'])/max_cat*100:.1f}%"></span></div><small>{pct:.1f}% das despesas</small></div>""",unsafe_allow_html=True)
+        else:
+            vazio("As categorias aparecerão aqui quando houver despesas registradas.")
+
+    if "Contas a pagar" in escolhidos:
+        pendentes_df = bills_base[bills_base["status"].fillna("Pendente")=="Pendente"] if not bills_base.empty else pd.DataFrame()
+        total_pendente=float(pendentes_df["amount"].sum()) if not pendentes_df.empty else 0.0
+        st.markdown(f'<div class="section-inline"><b>Contas a pagar</b><span>{dinheiro(total_pendente)} pendentes</span></div>',unsafe_allow_html=True)
+        if not pendentes_df.empty:
+            vencimentos=pd.to_datetime(pendentes_df["due_date"],errors="coerce")
+            atrasadas=pendentes_df[vencimentos.dt.date < hoje]
+            st.caption(f"{len(atrasadas)} conta(s) vencida(s) · {len(pendentes_df)} pendente(s) no total")
+        else:
+            st.caption("Nenhuma conta pendente cadastrada.")
+
+    if "Investimentos" in escolhidos:
+        st.markdown(f'<div class="section-inline"><b>Carteira de investimentos</b><span>{dinheiro(total_investido)} cadastrados</span></div>',unsafe_allow_html=True)
+
+    if "Atividades recentes" in escolhidos:
+        st.markdown("### Movimentações recentes")
+        if not filtrados.empty:
+            recentes=filtrados.sort_values(["date","id"],ascending=[False,False]).head(10)
+            for _,item in recentes.iterrows():
+                entrada=item["type"]=="Receita"; cor="#20e0a0" if entrada else "#ff657d"; sinal="+" if entrada else "−"
+                data_txt=item["date"].strftime("%d/%m/%Y"); desc=str(item.get("description") or "Movimentação"); cat=str(item.get("category") or "Sem categoria")
+                st.markdown(f"""<div class="transaction-row"><div class="transaction-icon {'income' if entrada else 'expense'}">{'↙' if entrada else '↗'}</div><div class="transaction-info"><b>{desc}</b><small>{cat} · {data_txt}</small></div><strong style="color:{cor}">{sinal} {dinheiro(item['amount'])}</strong></div>""",unsafe_allow_html=True)
+            if st.button("Ver todas as movimentações →",key="dashboard_all_tx"):
+                st.session_state["orion_nav_target"]="Movimentações"
+                st.rerun()
+        else:
+            vazio("Ainda não há movimentações no período selecionado.")
 
 
 # =====================================================
@@ -649,6 +795,15 @@ if pagina == "Visão geral":
 # =====================================================
 
 elif pagina == "Movimentações":
+
+    mov_total_receitas = float(movimentos.loc[movimentos["type"] == "Receita", "amount"].sum()) if not movimentos.empty else 0.0
+    mov_total_despesas = float(movimentos.loc[movimentos["type"] == "Despesa", "amount"].sum()) if not movimentos.empty else 0.0
+    mov_saldo = mov_total_receitas - mov_total_despesas
+    st.markdown("### Panorama das movimentações")
+    mx1, mx2, mx3 = st.columns(3)
+    mx1.metric("Receitas registradas", dinheiro(mov_total_receitas))
+    mx2.metric("Despesas registradas", dinheiro(mov_total_despesas))
+    mx3.metric("Resultado histórico", dinheiro(mov_saldo), delta="Positivo" if mov_saldo >= 0 else "Negativo")
 
     aba1, aba2 = st.tabs([
         "＋ Novo lançamento",
@@ -911,6 +1066,17 @@ elif pagina == "Movimentações":
 # =====================================================
 
 elif pagina == "Contas a pagar":
+
+    hoje_contas = date.today()
+    datas_resumo = pd.to_datetime(contas["due_date"], errors="coerce") if not contas.empty else pd.Series(dtype="datetime64[ns]")
+    pendentes_resumo = contas[contas["status"].fillna("Pendente") == "Pendente"] if not contas.empty else pd.DataFrame()
+    pagas_resumo = contas[contas["status"] == "Paga"] if not contas.empty else pd.DataFrame()
+    vencidas_resumo = pendentes_resumo[pd.to_datetime(pendentes_resumo["due_date"], errors="coerce").dt.date < hoje_contas] if not pendentes_resumo.empty else pd.DataFrame()
+    bx1, bx2, bx3, bx4 = st.columns(4)
+    bx1.metric("Total pendente", dinheiro(pendentes_resumo["amount"].sum()) if not pendentes_resumo.empty else dinheiro(0))
+    bx2.metric("Contas vencidas", str(len(vencidas_resumo)))
+    bx3.metric("Próximos vencimentos", str(len(pendentes_resumo) - len(vencidas_resumo)))
+    bx4.metric("Contas quitadas", str(len(pagas_resumo)))
 
     aba1, aba2 = st.tabs([
         "＋ Nova conta",
@@ -1352,16 +1518,18 @@ elif pagina == "Investimentos":
                 as_index=False
             )["amount"].sum()
 
-            fig = px.pie(
+            fig = px.treemap(
                 distribuicao,
-                names="kind",
+                path=["kind"],
                 values="amount",
-                hole=.65,
-                color_discrete_sequence=[
-                    "#20e0a0", "#50d9e8", "#e8b65c",
-                    "#ff657d", "#9d8bff"
-                ]
+                color="amount",
+                color_continuous_scale=[[0, "#145b58"], [0.5, "#13a987"], [1, "#70f0c4"]]
             )
+            fig.update_traces(
+                texttemplate="<b>%{label}</b><br>R$ %{value:,.2f}",
+                hovertemplate="%{label}<br>Valor aplicado: R$ %{value:,.2f}<extra></extra>"
+            )
+            fig.update_layout(margin=dict(l=4, r=4, t=8, b=4), coloraxis_showscale=False)
 
             st.plotly_chart(
                 configurar_grafico(fig),
