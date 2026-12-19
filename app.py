@@ -1,53 +1,43 @@
 
 import os
 import sqlite3
-from datetime import date, datetime
+import io
+from datetime import date, timedelta
 
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
-
-# =========================================================
-# CONFIGURAÇÃO
-# =========================================================
+# =====================================================
+# NEXO - CONTROLE FINANCEIRO FAMILIAR
+# =====================================================
 
 st.set_page_config(
-    page_title="NEXO | Gestão Financeira",
-    page_icon="💎",
+    page_title="NEXO | Finanças da Família",
+    page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-DB_PATH = os.getenv("DB_PATH", "financeiro.db")
-
-# Paleta visual
-BG = "#0B1120"
-PANEL = "#111B2E"
-CARD = "#152238"
-GREEN = "#19C37D"
-RED = "#F06A75"
-BLUE = "#6EA8FE"
-MUTED = "#91A0B7"
-WHITE = "#F4F7FC"
+DB_PATH = os.getenv("DB_PATH", "nexo_financeiro.db")
 
 
-# =========================================================
-# ESTILO PROFISSIONAL
-# =========================================================
+# =====================================================
+# IDENTIDADE VISUAL
+# =====================================================
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
 
 :root {
-    --bg: #0B1120;
-    --panel: #111B2E;
-    --card: #152238;
-    --green: #19C37D;
-    --text: #F4F7FC;
-    --muted: #91A0B7;
+    --bg: #0b1120;
+    --panel: #111b2e;
+    --line: #25344d;
+    --text: #edf3fb;
+    --muted: #91a0b8;
+    --green: #20c997;
+    --red: #ff6b78;
 }
 
 html, body, [class*="css"] {
@@ -60,161 +50,174 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stHeader"] {
-    background: transparent;
+    background: rgba(11,17,32,.92);
 }
 
 [data-testid="stSidebar"] {
-    background: #0E1728;
-    border-right: 1px solid #22314A;
+    background: #0e1728;
+    border-right: 1px solid var(--line);
 }
 
 [data-testid="stSidebar"] * {
-    color: #E8EEF8;
+    color: var(--text);
 }
 
 .block-container {
-    padding-top: 2rem;
+    padding-top: 1.7rem;
     padding-bottom: 3rem;
     max-width: 1500px;
 }
 
-h1, h2, h3, h4 {
-    color: #F4F7FC !important;
-    letter-spacing: -0.5px;
+h1, h2, h3 {
+    font-family: 'Manrope', sans-serif !important;
+    color: var(--text);
+    letter-spacing: -.5px;
 }
 
-p, label, .stMarkdown {
-    color: #C5D0E0;
+h1 {
+    font-size: 2rem !important;
+    font-weight: 800 !important;
 }
 
-[data-testid="stMetric"] {
-    background: linear-gradient(145deg, #182740, #111D31);
-    border: 1px solid #263752;
-    padding: 20px 22px;
-    border-radius: 17px;
-    min-height: 125px;
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg,#14223a,#101a2c);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
 }
 
-[data-testid="stMetricLabel"] {
-    color: #91A0B7 !important;
-    font-size: 13px;
+div[data-testid="stMetricLabel"] {
+    color: var(--muted) !important;
 }
 
-[data-testid="stMetricValue"] {
-    color: #F4F7FC !important;
-    font-size: 27px;
-    font-weight: 800;
-}
-
-[data-testid="stMetricDelta"] {
-    font-size: 12px;
-}
-
-div[data-testid="stForm"],
-div[data-testid="stDataFrame"],
-div[data-testid="stFileUploader"] {
-    background: #111B2E;
-    border: 1px solid #263752;
-    border-radius: 15px;
-    padding: 14px;
+div[data-testid="stMetricValue"] {
+    color: var(--text) !important;
+    font-family: 'Manrope';
 }
 
 .stButton > button,
-.stFormSubmitButton > button {
-    background: #19C37D;
-    color: #06140E;
-    border: none;
+.stDownloadButton > button {
     border-radius: 10px;
-    font-weight: 800;
-    min-height: 42px;
-    transition: .2s;
+    border: 1px solid #2c405e;
+    background: #172740;
+    color: #edf3fb;
+    font-weight: 650;
+    min-height: 2.55rem;
 }
 
 .stButton > button:hover,
-.stFormSubmitButton > button:hover {
-    background: #35D995;
-    color: #06140E;
-    border: none;
-    transform: translateY(-1px);
+.stDownloadButton > button:hover {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.stButton > button[kind="primary"] {
+    background: var(--green);
+    color: #071711;
+    border: 0;
 }
 
 .stTextInput input,
 .stNumberInput input,
 .stDateInput input,
-.stSelectbox div[data-baseweb="select"] {
-    background: #17253B;
-    color: white;
-    border-radius: 9px;
+.stSelectbox div[data-baseweb="select"],
+.stTextArea textarea {
+    background: #101b2e !important;
+    color: var(--text) !important;
+    border-color: #2a3a54 !important;
+    border-radius: 9px !important;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
 }
 
 hr {
-    border-color: #263752;
+    border-color: var(--line);
 }
 
-[data-testid="stTabs"] button {
-    color: #B8C5D8;
+.nexo-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0 20px;
 }
 
-[data-testid="stAlert"] {
+.nexo-mark {
+    width: 38px;
+    height: 38px;
     border-radius: 12px;
+    background: linear-gradient(135deg,#20c997,#75e2bd);
+    color: #062016;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: 900;
 }
 
-.brand {
-    font-size: 25px;
+.nexo-name {
+    font-family: 'Manrope';
     font-weight: 800;
-    letter-spacing: 2px;
-    color: #F4F7FC;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    color: #f4f8ff;
 }
 
-.brand span {
-    color: #19C37D;
-}
-
-.brand-sub {
-    color: #91A0B7;
+.nexo-sub, .kicker {
+    color: #91a0b8;
     font-size: 11px;
-    letter-spacing: 2px;
-    margin-top: -5px;
-}
-
-.page-kicker {
-    color: #19C37D;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 1.3px;
     text-transform: uppercase;
-    margin-bottom: 5px;
 }
 
-.page-title {
-    font-size: 31px;
-    color: #F4F7FC;
+.hero {
+    background:
+        radial-gradient(circle at 85% 10%,rgba(32,201,151,.18),transparent 30%),
+        linear-gradient(135deg,#172942,#101a2c);
+    border: 1px solid #2a4059;
+    border-radius: 20px;
+    padding: 24px 26px;
+}
+
+.hero-label {
+    color: #a9b8cc;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.hero-value {
+    color: #f5f8ff;
+    font-family: 'Manrope';
+    font-size: 35px;
     font-weight: 800;
     letter-spacing: -1px;
-    margin-bottom: 2px;
+    margin: 6px 0;
 }
 
-.page-subtitle {
-    color: #91A0B7;
+.hero-foot {
+    color: #20c997;
     font-size: 13px;
-    margin-bottom: 24px;
+    font-weight: 650;
 }
 
-.section-title {
-    font-size: 17px;
-    font-weight: 700;
-    color: #F4F7FC;
-    margin: 12px 0;
+.panel {
+    background: #111b2e;
+    border: 1px solid #25344d;
+    border-radius: 16px;
+    padding: 18px 20px;
 }
 
-.small-muted {
-    color: #91A0B7;
-    font-size: 12px;
+div[data-testid="stTabs"] button {
+    color: #9eacc0;
 }
 
-div[data-testid="stRadio"] label {
-    padding: 7px 9px;
-    border-radius: 9px;
+div[data-testid="stTabs"] button[aria-selected="true"] {
+    color: #20c997;
 }
 
 footer {
@@ -224,169 +227,155 @@ footer {
 """, unsafe_allow_html=True)
 
 
-# =========================================================
+# =====================================================
 # BANCO DE DADOS
-# =========================================================
+# =====================================================
 
 def conectar():
-    return sqlite3.connect(DB_PATH, check_same_thread=False)
+    banco = sqlite3.connect(DB_PATH, check_same_thread=False)
+    banco.row_factory = sqlite3.Row
+    return banco
 
 
 def iniciar_banco():
-    conn = conectar()
-    cur = conn.cursor()
+    with conectar() as banco:
 
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS movimentos (
+        banco.execute("""
+        CREATE TABLE IF NOT EXISTS transactions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            data TEXT NOT NULL,
-            descricao TEXT NOT NULL,
-            tipo TEXT NOT NULL,
-            categoria TEXT,
-            valor REAL NOT NULL
+            date TEXT NOT NULL,
+            type TEXT NOT NULL,
+            category TEXT NOT NULL,
+            description TEXT,
+            account TEXT,
+            amount REAL NOT NULL
         )
-    """)
+        """)
 
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS contas (
+        banco.execute("""
+        CREATE TABLE IF NOT EXISTS bills (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            descricao TEXT NOT NULL,
-            vencimento TEXT,
-            categoria TEXT,
-            valor REAL NOT NULL,
-            pago INTEGER DEFAULT 0,
-            movimento_id INTEGER
+            due_date TEXT NOT NULL,
+            description TEXT NOT NULL,
+            category TEXT,
+            amount REAL NOT NULL,
+            status TEXT DEFAULT 'Pendente',
+            paid_date TEXT,
+            notes TEXT
         )
-    """)
+        """)
 
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS investimentos (
+        banco.execute("""
+        CREATE TABLE IF NOT EXISTS investments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nome TEXT NOT NULL,
-            tipo TEXT,
-            valor REAL NOT NULL,
-            data TEXT
+            date TEXT NOT NULL,
+            name TEXT NOT NULL,
+            kind TEXT,
+            institution TEXT,
+            amount REAL NOT NULL,
+            notes TEXT
         )
-    """)
+        """)
 
-    # Compatibilidade com o banco criado pela versão anterior
-    cur.execute("PRAGMA table_info(contas)")
-    colunas = [c[1] for c in cur.fetchall()]
-    if "movimento_id" not in colunas:
-        cur.execute("ALTER TABLE contas ADD COLUMN movimento_id INTEGER")
-
-    conn.commit()
-    conn.close()
+        banco.commit()
 
 
-def consultar(sql, params=()):
-    conn = conectar()
-    df = pd.read_sql_query(sql, conn, params=params)
-    conn.close()
-    return df
+def consultar(sql):
+    with conectar() as banco:
+        return pd.read_sql_query(sql, banco)
 
 
-def executar(sql, params=()):
-    conn = conectar()
-    cur = conn.cursor()
-    cur.execute(sql, params)
-    conn.commit()
-    novo_id = cur.lastrowid
-    conn.close()
-    return novo_id
+def executar(sql, parametros=()):
+    with conectar() as banco:
+        cursor = banco.execute(sql, parametros)
+        banco.commit()
+        return cursor.lastrowid
 
 
 iniciar_banco()
 
 
-# =========================================================
+# =====================================================
 # FUNÇÕES AUXILIARES
-# =========================================================
+# =====================================================
 
-def moeda(valor):
+def dinheiro(valor):
     valor = float(valor or 0)
-    return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return (
+        "R$ " + f"{valor:,.2f}"
+    ).replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def titulo(secao, nome, descricao):
-    st.markdown(
-        f"""
-        <div class="page-kicker">{secao}</div>
-        <div class="page-title">{nome}</div>
-        <div class="page-subtitle">{descricao}</div>
-        """,
-        unsafe_allow_html=True
-    )
-
-
-def carregar_movimentos():
-    df = consultar("SELECT * FROM movimentos ORDER BY data DESC, id DESC")
-    if not df.empty:
-        df["data"] = pd.to_datetime(df["data"], errors="coerce")
-        df["valor"] = pd.to_numeric(df["valor"], errors="coerce").fillna(0)
-    return df
-
-
-def carregar_contas():
-    return consultar("SELECT * FROM contas ORDER BY vencimento ASC, id DESC")
-
-
-def carregar_investimentos():
-    df = consultar("SELECT * FROM investimentos ORDER BY data DESC, id DESC")
-    if not df.empty:
-        df["valor"] = pd.to_numeric(df["valor"], errors="coerce").fillna(0)
-    return df
-
-
-def registrar_movimento(data_mov, descricao, tipo, categoria, valor):
-    executar(
-        """
-        INSERT INTO movimentos (data, descricao, tipo, categoria, valor)
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        (str(data_mov), descricao, tipo, categoria, float(valor))
-    )
-
-
-def grafico_layout(fig, altura=310):
+def configurar_grafico(fig):
     fig.update_layout(
-        height=altura,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color="#C5D0E0", family="DM Sans"),
-        margin=dict(l=10, r=10, t=35, b=10),
+        font=dict(
+            family="DM Sans",
+            color="#dce6f3"
+        ),
+        margin=dict(l=10, r=10, t=25, b=10),
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1
+            y=1.12,
+            x=0
+        ),
+        xaxis=dict(showgrid=False),
+        yaxis=dict(
+            gridcolor="#26364e",
+            tickprefix="R$ "
         )
     )
-    fig.update_xaxes(showgrid=False, zeroline=False)
-    fig.update_yaxes(gridcolor="#263752", zeroline=False)
     return fig
 
 
-# =========================================================
-# MENU LATERAL
-# =========================================================
-
-with st.sidebar:
-    st.markdown("""
-        <div style="padding:12px 5px 25px 5px">
-            <div class="brand">NEXO<span>.</span></div>
-            <div class="brand-sub">GESTÃO FINANCEIRA FAMILIAR</div>
-        </div>
-    """, unsafe_allow_html=True)
-
+def vazio(mensagem):
     st.markdown(
-        "<div class='small-muted' style='margin-bottom:8px'>MENU PRINCIPAL</div>",
+        f"""
+        <div class="panel"
+        style="color:#91a0b8;padding:30px;text-align:center">
+        {mensagem}
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
+
+# =====================================================
+# CARREGAR DADOS
+# =====================================================
+
+movimentos = consultar(
+    "SELECT * FROM transactions ORDER BY date DESC, id DESC"
+)
+
+contas = consultar(
+    "SELECT * FROM bills ORDER BY due_date"
+)
+
+investimentos = consultar(
+    "SELECT * FROM investments ORDER BY date DESC"
+)
+
+
+# =====================================================
+# MENU LATERAL
+# =====================================================
+
+with st.sidebar:
+
+    st.markdown("""
+    <div class="nexo-brand">
+        <div class="nexo-mark">◈</div>
+        <div>
+            <div class="nexo-name">NEXO</div>
+            <div class="nexo-sub">FINANÇAS EM FAMÍLIA</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     pagina = st.radio(
-        "Navegação",
+        "MENU PRINCIPAL",
         [
             "Visão geral",
             "Movimentações",
@@ -394,649 +383,1222 @@ with st.sidebar:
             "Investimentos",
             "Relatórios",
             "Importar dados"
-        ],
-        label_visibility="collapsed"
+        ]
     )
 
     st.divider()
 
-    st.markdown(
-        "<div class='small-muted'>CONTA COMPARTILHADA</div>",
-        unsafe_allow_html=True
+    demonstracao = st.toggle(
+        "Visualizar dados demonstrativos",
+        value=True,
+        help="Exemplos fictícios para visualizar o sistema. Não são gravados."
     )
-    st.markdown("**Família**")
-    st.caption("Finanças unificadas")
 
-    st.divider()
-    st.caption("NEXO Financeiro • Versão 2.0")
+    st.caption("Uma visão financeira compartilhada.")
+    st.caption("NEXO • Versão 2.0")
 
 
-# =========================================================
-# DADOS GERAIS
-# =========================================================
+# =====================================================
+# DADOS DEMONSTRATIVOS
+# =====================================================
 
-mov = carregar_movimentos()
-contas = carregar_contas()
-invest = carregar_investimentos()
+if demonstracao:
 
-receitas = (
-    mov.loc[mov["tipo"] == "Receita", "valor"].sum()
-    if not mov.empty else 0
+    hoje = date.today()
+
+    exemplos_movimentos = pd.DataFrame([
+        [0, (hoje-timedelta(days=2)).isoformat(),
+         "Receita", "Salário", "Renda mensal",
+         "Conta principal", 12500.00],
+
+        [0, (hoje-timedelta(days=4)).isoformat(),
+         "Despesa", "Moradia", "Aluguel e condomínio",
+         "Conta principal", 2450.00],
+
+        [0, (hoje-timedelta(days=6)).isoformat(),
+         "Despesa", "Alimentação", "Supermercado",
+         "Cartão", 1280.50],
+
+        [0, (hoje-timedelta(days=9)).isoformat(),
+         "Despesa", "Transporte", "Combustível",
+         "Cartão", 420.00],
+
+        [0, (hoje-timedelta(days=12)).isoformat(),
+         "Receita", "Renda extra", "Projeto adicional",
+         "Conta principal", 1850.00],
+
+        [0, (hoje-timedelta(days=15)).isoformat(),
+         "Despesa", "Lazer", "Restaurante e passeio",
+         "Cartão", 360.00],
+
+        [0, (hoje-timedelta(days=19)).isoformat(),
+         "Despesa", "Saúde", "Farmácia",
+         "Cartão", 185.90]
+    ], columns=[
+        "id", "date", "type", "category",
+        "description", "account", "amount"
+    ])
+
+    movimentos_tela = pd.concat(
+        [movimentos, exemplos_movimentos],
+        ignore_index=True
+    )
+
+    exemplos_contas = pd.DataFrame([
+        [0, (hoje+timedelta(days=2)).isoformat(),
+         "Energia elétrica", "Casa", 238.40,
+         "Pendente", None, ""],
+
+        [0, (hoje+timedelta(days=5)).isoformat(),
+         "Internet", "Serviços", 119.90,
+         "Pendente", None, ""],
+
+        [0, (hoje-timedelta(days=1)).isoformat(),
+         "Cartão de crédito", "Cartão", 1850.00,
+         "Pendente", None, ""]
+    ], columns=[
+        "id", "due_date", "description", "category",
+        "amount", "status", "paid_date", "notes"
+    ])
+
+    contas_tela = pd.concat(
+        [contas, exemplos_contas],
+        ignore_index=True
+    )
+
+    exemplos_investimentos = pd.DataFrame([
+        [0, (hoje-timedelta(days=90)).isoformat(),
+         "Tesouro Selic", "Renda fixa",
+         "Tesouro Direto", 32000.00, ""],
+
+        [0, (hoje-timedelta(days=65)).isoformat(),
+         "CDB liquidez diária", "CDB",
+         "Banco", 24500.00, ""],
+
+        [0, (hoje-timedelta(days=40)).isoformat(),
+         "ETF de índice", "ETF",
+         "Corretora", 15800.00, ""]
+    ], columns=[
+        "id", "date", "name", "kind",
+        "institution", "amount", "notes"
+    ])
+
+    investimentos_tela = pd.concat(
+        [investimentos, exemplos_investimentos],
+        ignore_index=True
+    )
+
+else:
+
+    movimentos_tela = movimentos.copy()
+    contas_tela = contas.copy()
+    investimentos_tela = investimentos.copy()
+
+
+# =====================================================
+# CABEÇALHO DAS PÁGINAS
+# =====================================================
+
+titulos = {
+    "Visão geral": (
+        "Visão geral",
+        "Uma leitura clara de tudo o que entra, sai e permanece."
+    ),
+    "Movimentações": (
+        "Movimentações",
+        "Registre e acompanhe cada entrada e saída da família."
+    ),
+    "Contas a pagar": (
+        "Contas a pagar",
+        "Organize vencimentos e acompanhe o que já foi pago."
+    ),
+    "Investimentos": (
+        "Investimentos",
+        "Acompanhe sua carteira e a evolução do patrimônio."
+    ),
+    "Relatórios": (
+        "Relatórios",
+        "Entenda para onde o dinheiro está indo."
+    ),
+    "Importar dados": (
+        "Importar dados",
+        "Traga seus extratos e planilhas para o NEXO."
+    )
+}
+
+st.markdown(
+    f"""
+    <div class="kicker">NEXO / FINANÇAS FAMILIARES</div>
+    <h1>{titulos[pagina][0]}</h1>
+    <p style="color:#91a0b8;margin-top:-8px">
+    {titulos[pagina][1]}
+    </p>
+    """,
+    unsafe_allow_html=True
 )
-despesas = (
-    mov.loc[mov["tipo"] == "Despesa", "valor"].sum()
-    if not mov.empty else 0
-)
 
-saldo = receitas - despesas
-total_investido = invest["valor"].sum() if not invest.empty else 0
-
-pendentes_df = contas[contas["pago"] == 0] if not contas.empty else contas
-total_pendente = pendentes_df["valor"].sum() if not pendentes_df.empty else 0
-
-patrimonio = saldo + total_investido
+if demonstracao:
+    st.info(
+        "Modo demonstração ativo: exemplos fictícios. "
+        "Desative na barra lateral para visualizar apenas seus registros."
+    )
 
 
-# =========================================================
-# 1. VISÃO GERAL
-# =========================================================
+# =====================================================
+# VISÃO GERAL
+# =====================================================
 
 if pagina == "Visão geral":
 
-    titulo(
-        "PAINEL EXECUTIVO",
-        "Visão geral",
-        "Acompanhe a saúde financeira da sua família em um só lugar."
+    hoje = date.today()
+    inicio_mes = hoje.replace(day=1).isoformat()
+
+    if not movimentos_tela.empty:
+
+        movimentos_tela["date"] = pd.to_datetime(
+            movimentos_tela["date"],
+            errors="coerce"
+        )
+
+        mes = movimentos_tela[
+            movimentos_tela["date"] >= pd.Timestamp(inicio_mes)
+        ]
+
+        receitas = mes.loc[
+            mes.type == "Receita", "amount"
+        ].sum()
+
+        despesas = mes.loc[
+            mes.type == "Despesa", "amount"
+        ].sum()
+
+        saldo = (
+            movimentos_tela.loc[
+                movimentos_tela.type == "Receita", "amount"
+            ].sum()
+            -
+            movimentos_tela.loc[
+                movimentos_tela.type == "Despesa", "amount"
+            ].sum()
+        )
+
+    else:
+        receitas = despesas = saldo = 0
+
+    total_investido = (
+        investimentos_tela.amount.sum()
+        if not investimentos_tela.empty else 0
     )
 
-    agora = datetime.now().strftime("%d/%m/%Y")
-    st.markdown(
-        f"<div class='small-muted'>Atualizado em {agora}</div>",
-        unsafe_allow_html=True
+    pendente = (
+        contas_tela.loc[
+            contas_tela.status == "Pendente", "amount"
+        ].sum()
+        if not contas_tela.empty else 0
     )
 
-    c1, c2, c3, c4 = st.columns(4)
+    vencido = 0
 
-    c1.metric(
-        "SALDO DISPONÍVEL",
-        moeda(saldo),
-        help="Receitas menos despesas registradas."
+    if not contas_tela.empty:
+        datas = pd.to_datetime(
+            contas_tela.due_date,
+            errors="coerce"
+        )
+
+        vencido = contas_tela[
+            (contas_tela.status == "Pendente")
+            & (datas.dt.date < hoje)
+        ]["amount"].sum()
+
+    col1, col2 = st.columns([1.55, 1])
+
+    with col1:
+
+        st.markdown(
+            f"""
+            <div class="hero">
+                <div class="hero-label">
+                    Patrimônio acompanhado
+                </div>
+                <div class="hero-value">
+                    {dinheiro(saldo + total_investido)}
+                </div>
+                <div class="hero-foot">
+                    Visão consolidada da família
+                </div>
+                <div style="color:#91a0b8;font-size:12px;margin-top:14px">
+                    Saldo acumulado estimado + investimentos cadastrados
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    with col2:
+
+        st.markdown(
+            '<div class="panel">',
+            unsafe_allow_html=True
+        )
+
+        st.markdown("**Resumo do mês**")
+        st.metric("Receitas", dinheiro(receitas))
+        st.metric("Despesas", dinheiro(despesas))
+
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    a, b, c, d = st.columns(4)
+
+    a.metric("Saldo acumulado", dinheiro(saldo))
+    b.metric("Investimentos", dinheiro(total_investido))
+    c.metric("Contas pendentes", dinheiro(pendente))
+    d.metric(
+        "Contas vencidas",
+        dinheiro(vencido),
+        delta="Atenção" if vencido else "Em dia",
+        delta_color="inverse" if vencido else "normal"
     )
-    c2.metric("RECEITAS", moeda(receitas))
-    c3.metric("DESPESAS", moeda(despesas))
-    c4.metric("PATRIMÔNIO TOTAL", moeda(patrimonio))
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    esquerda, direita = st.columns([1.55, 1])
+    esquerda, direita = st.columns([1.4, 1])
 
     with esquerda:
-        st.markdown("<div class='section-title'>Evolução financeira</div>", unsafe_allow_html=True)
 
-        if not mov.empty:
-            mensal = mov.copy()
-            mensal["mes"] = mensal["data"].dt.to_period("M").astype(str)
-            mensal = mensal.groupby(["mes", "tipo"])["valor"].sum().reset_index()
+        st.markdown("### Fluxo financeiro")
+
+        if not movimentos_tela.empty:
+
+            dados = movimentos_tela.copy()
+            dados["date"] = pd.to_datetime(
+                dados["date"],
+                errors="coerce"
+            )
+            dados = dados.dropna(subset=["date"])
+            dados["Mês"] = dados.date.dt.to_period("M").astype(str)
+
+            mensal = dados.groupby(
+                ["Mês", "type"],
+                as_index=False
+            )["amount"].sum()
 
             fig = px.bar(
                 mensal,
-                x="mes",
-                y="valor",
-                color="tipo",
+                x="Mês",
+                y="amount",
+                color="type",
                 barmode="group",
                 color_discrete_map={
-                    "Receita": GREEN,
-                    "Despesa": RED
-                },
-                labels={"mes": "Mês", "valor": "Valor", "tipo": "Movimento"}
-            )
-            fig = grafico_layout(fig, 330)
-            st.plotly_chart(fig, use_container_width=True)
-        else:
-            st.info("Cadastre receitas e despesas para visualizar sua evolução.")
-
-    with direita:
-        st.markdown("<div class='section-title'>Distribuição financeira</div>", unsafe_allow_html=True)
-
-        if receitas > 0 or despesas > 0:
-            resumo = pd.DataFrame({
-                "Tipo": ["Receitas", "Despesas"],
-                "Valor": [receitas, despesas]
-            })
-
-            fig = px.pie(
-                resumo,
-                names="Tipo",
-                values="Valor",
-                hole=0.72,
-                color="Tipo",
-                color_discrete_map={
-                    "Receitas": GREEN,
-                    "Despesas": RED
+                    "Receita": "#20c997",
+                    "Despesa": "#ff6b78"
                 }
             )
-            fig.update_traces(
-                textposition="inside",
-                textinfo="percent",
-                marker=dict(line=dict(color=BG, width=3))
+
+            fig.update_layout(
+                xaxis_title="",
+                yaxis_title="",
+                legend_title=""
             )
-            fig = grafico_layout(fig, 330)
-            st.plotly_chart(fig, use_container_width=True)
+
+            st.plotly_chart(
+                configurar_grafico(fig),
+                use_container_width=True
+            )
+
         else:
-            st.info("O gráfico aparecerá quando houver movimentações.")
+            vazio()
 
-    st.markdown("<div class='section-title'>Indicadores e compromissos</div>", unsafe_allow_html=True)
+    with direita:
 
-    a, b, c = st.columns(3)
-    a.metric("Total em investimentos", moeda(total_investido))
-    b.metric("Contas pendentes", moeda(total_pendente))
-    c.metric("Quantidade de lançamentos", str(len(mov)))
+        st.markdown("### Despesas por categoria")
 
-    st.markdown("<div class='section-title'>Movimentações recentes</div>", unsafe_allow_html=True)
+        despesas_df = movimentos_tela[
+            movimentos_tela.type == "Despesa"
+        ] if not movimentos_tela.empty else pd.DataFrame()
 
-    if not mov.empty:
-        recentes = mov.head(8).copy()
-        recentes["data"] = recentes["data"].dt.strftime("%d/%m/%Y")
-        recentes["valor"] = recentes["valor"].apply(moeda)
-        recentes = recentes.rename(columns={
-            "data": "Data",
-            "descricao": "Descrição",
-            "tipo": "Tipo",
-            "categoria": "Categoria",
-            "valor": "Valor"
-        })
+        if not despesas_df.empty:
+
+            categorias = despesas_df.groupby(
+                "category",
+                as_index=False
+            )["amount"].sum()
+
+            fig = px.pie(
+                categorias,
+                names="category",
+                values="amount",
+                hole=.68,
+                color_discrete_sequence=[
+                    "#20c997", "#6ea8fe", "#f5c46a",
+                    "#ff6b78", "#9b8afb", "#4dd0e1"
+                ]
+            )
+
+            fig.update_layout(
+                margin=dict(l=0, r=0, t=10, b=0),
+                legend_title=""
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+        else:
+            vazio()
+
+    st.markdown("### Atividade recente")
+
+    if not movimentos_tela.empty:
+
+        recentes = movimentos_tela.copy()
+
+        recentes["Data"] = pd.to_datetime(
+            recentes.date,
+            errors="coerce"
+        ).dt.strftime("%d/%m/%Y")
+
+        recentes["Valor"] = recentes.apply(
+            lambda x: (
+                "+" if x.type == "Receita" else "−"
+            ) + dinheiro(x.amount),
+            axis=1
+        )
+
         st.dataframe(
-            recentes[["Data", "Descrição", "Tipo", "Categoria", "Valor"]],
+            recentes[
+                ["Data", "description", "category", "type", "Valor"]
+            ].head(8).rename(
+                columns={
+                    "description": "Descrição",
+                    "category": "Categoria",
+                    "type": "Tipo"
+                }
+            ),
             use_container_width=True,
             hide_index=True
         )
+
     else:
-        st.info("Nenhuma movimentação registrada ainda.")
+        vazio("Ainda não há movimentações cadastradas.")
 
 
-# =========================================================
-# 2. MOVIMENTAÇÕES
-# =========================================================
+# =====================================================
+# MOVIMENTAÇÕES
+# =====================================================
 
 elif pagina == "Movimentações":
 
-    titulo(
-        "GESTÃO FINANCEIRA",
-        "Movimentações",
-        "Registre e acompanhe todas as entradas e saídas da família."
-    )
+    aba1, aba2 = st.tabs([
+        "＋ Novo lançamento",
+        "Histórico"
+    ])
 
-    tab1, tab2 = st.tabs(["＋ Novo lançamento", "Histórico"])
+    with aba1:
 
-    with tab1:
-        with st.form("novo_movimento", clear_on_submit=True):
-            col1, col2 = st.columns(2)
+        with st.form("form_movimento", clear_on_submit=True):
 
-            descricao = col1.text_input("Descrição", placeholder="Ex.: Salário, supermercado...")
-            tipo = col2.selectbox("Tipo", ["Despesa", "Receita", "Transferência"])
+            x, y, z = st.columns(3)
 
-            col3, col4, col5 = st.columns(3)
+            data = x.date_input("Data", date.today())
 
-            categoria = col3.selectbox(
+            tipo = y.selectbox(
+                "Tipo",
+                ["Despesa", "Receita"]
+            )
+
+            valor = z.number_input(
+                "Valor (R$)",
+                min_value=0.01,
+                value=100.0,
+                step=10.0
+            )
+
+            x, y = st.columns(2)
+
+            categoria = x.selectbox(
                 "Categoria",
                 [
-                    "Moradia", "Alimentação", "Transporte", "Saúde",
-                    "Educação", "Lazer", "Salário", "Freelance",
-                    "Contas", "Compras", "Outros"
+                    "Moradia", "Alimentação", "Transporte",
+                    "Saúde", "Educação", "Lazer",
+                    "Salário", "Renda extra", "Outros"
                 ]
             )
-            valor = col4.number_input("Valor (R$)", min_value=0.01, step=10.0)
-            data_mov = col5.date_input("Data", value=date.today())
 
-            salvar = st.form_submit_button("Salvar lançamento", use_container_width=True)
-
-            if salvar:
-                if not descricao.strip():
-                    st.error("Informe uma descrição.")
-                else:
-                    if tipo == "Transferência":
-                        st.warning(
-                            "Transferências entre contas não alteram o saldo nesta versão. "
-                            "Registre entradas e saídas como receitas e despesas."
-                        )
-                    else:
-                        registrar_movimento(
-                            data_mov, descricao.strip(), tipo, categoria, valor
-                        )
-                        st.success("Lançamento salvo com sucesso.")
-                        st.rerun()
-
-    with tab2:
-        if not mov.empty:
-            filtro_tipo = st.selectbox(
-                "Filtrar por tipo",
-                ["Todos", "Receita", "Despesa"]
+            conta = y.selectbox(
+                "Conta / meio",
+                [
+                    "Conta principal",
+                    "Conta conjunta",
+                    "Cartão de crédito",
+                    "Dinheiro",
+                    "Outro"
+                ]
             )
 
-            exibicao = mov.copy()
-            if filtro_tipo != "Todos":
-                exibicao = exibicao[exibicao["tipo"] == filtro_tipo]
+            descricao = st.text_input(
+                "Descrição",
+                placeholder="Ex.: supermercado, salário, energia..."
+            )
 
-            exibicao["data"] = exibicao["data"].dt.strftime("%d/%m/%Y")
-            exibicao["valor"] = exibicao["valor"].apply(moeda)
+            salvar = st.form_submit_button(
+                "Salvar lançamento",
+                type="primary",
+                use_container_width=True
+            )
+
+            if salvar:
+
+                executar(
+                    """
+                    INSERT INTO transactions
+                    (date,type,category,description,account,amount)
+                    VALUES (?,?,?,?,?,?)
+                    """,
+                    (
+                        data.isoformat(),
+                        tipo,
+                        categoria,
+                        descricao,
+                        conta,
+                        float(valor)
+                    )
+                )
+
+                st.success("Lançamento salvo.")
+                st.rerun()
+
+    with aba2:
+
+        if not movimentos.empty:
+
+            tabela = movimentos.copy()
+
+            tabela["Data"] = pd.to_datetime(
+                tabela.date,
+                errors="coerce"
+            ).dt.strftime("%d/%m/%Y")
+
+            tabela["Valor"] = tabela.amount.map(dinheiro)
 
             st.dataframe(
-                exibicao[["id", "data", "descricao", "tipo", "categoria", "valor"]]
-                .rename(columns={
-                    "id": "ID",
-                    "data": "Data",
-                    "descricao": "Descrição",
-                    "tipo": "Tipo",
-                    "categoria": "Categoria",
-                    "valor": "Valor"
-                }),
+                tabela[
+                    [
+                        "id", "Data", "type", "category",
+                        "description", "account", "Valor"
+                    ]
+                ].rename(
+                    columns={
+                        "id": "ID",
+                        "type": "Tipo",
+                        "category": "Categoria",
+                        "description": "Descrição",
+                        "account": "Conta"
+                    }
+                ),
                 use_container_width=True,
                 hide_index=True
             )
 
-            st.markdown("**Excluir lançamento**")
-            ids = mov["id"].astype(int).tolist()
-            id_excluir = st.selectbox("Selecione o ID", ids)
+            with st.expander("Excluir lançamento"):
 
-            if st.button("Excluir lançamento selecionado"):
-                executar("DELETE FROM movimentos WHERE id = ?", (int(id_excluir),))
-                st.success("Lançamento excluído.")
-                st.rerun()
+                identificador = st.number_input(
+                    "ID do lançamento",
+                    min_value=1,
+                    step=1
+                )
+
+                if st.button("Excluir lançamento"):
+
+                    executar(
+                        "DELETE FROM transactions WHERE id=?",
+                        (int(identificador),)
+                    )
+
+                    st.rerun()
+
         else:
-            st.info("Seu histórico ainda está vazio.")
+            vazio("Nenhum lançamento salvo ainda.")
 
 
-# =========================================================
-# 3. CONTAS A PAGAR
-# =========================================================
+# =====================================================
+# CONTAS A PAGAR
+# =====================================================
 
 elif pagina == "Contas a pagar":
 
-    titulo(
-        "PLANEJAMENTO",
-        "Contas a pagar",
-        "Organize vencimentos, acompanhe pendências e registre pagamentos."
-    )
+    aba1, aba2 = st.tabs([
+        "＋ Nova conta",
+        "Agenda de pagamentos"
+    ])
 
-    with st.expander("＋ Adicionar nova conta", expanded=True):
-        with st.form("nova_conta", clear_on_submit=True):
-            col1, col2 = st.columns(2)
+    with aba1:
 
-            descricao = col1.text_input("Nome da conta", placeholder="Ex.: Energia elétrica")
-            vencimento = col2.date_input("Vencimento", value=date.today())
+        with st.form("form_conta", clear_on_submit=True):
 
-            col3, col4 = st.columns(2)
-            categoria = col3.selectbox(
-                "Categoria",
-                ["Moradia", "Água", "Energia", "Internet", "Cartão", "Saúde", "Educação", "Outros"]
+            x, y = st.columns(2)
+
+            descricao = x.text_input(
+                "Nome da conta",
+                placeholder="Ex.: Energia elétrica"
             )
-            valor = col4.number_input("Valor (R$)", min_value=0.01, step=10.0)
 
-            salvar = st.form_submit_button("Adicionar conta", use_container_width=True)
+            vencimento = y.date_input(
+                "Vencimento",
+                date.today() + timedelta(days=5)
+            )
+
+            x, y = st.columns(2)
+
+            valor = x.number_input(
+                "Valor (R$)",
+                min_value=0.01,
+                value=150.0,
+                step=10.0
+            )
+
+            categoria = y.selectbox(
+                "Categoria",
+                [
+                    "Casa", "Serviços", "Cartão",
+                    "Educação", "Saúde", "Impostos", "Outros"
+                ]
+            )
+
+            observacoes = st.text_input("Observações (opcional)")
+
+            salvar = st.form_submit_button(
+                "Cadastrar conta",
+                type="primary",
+                use_container_width=True
+            )
 
             if salvar:
-                if descricao.strip():
-                    executar(
-                        """
-                        INSERT INTO contas (descricao, vencimento, categoria, valor, pago)
-                        VALUES (?, ?, ?, ?, 0)
-                        """,
-                        (descricao.strip(), str(vencimento), categoria, valor)
-                    )
-                    st.success("Conta adicionada.")
-                    st.rerun()
-                else:
+
+                if not descricao.strip():
+
                     st.error("Informe o nome da conta.")
 
-    contas = carregar_contas()
-
-    if not contas.empty:
-        pend = contas[contas["pago"] == 0]
-        pagas = contas[contas["pago"] == 1]
-
-        x1, x2, x3 = st.columns(3)
-        x1.metric("Em aberto", moeda(pend["valor"].sum() if not pend.empty else 0))
-        x2.metric("Contas pagas", str(len(pagas)))
-        x3.metric("Contas pendentes", str(len(pend)))
-
-        st.markdown("<div class='section-title'>Contas cadastradas</div>", unsafe_allow_html=True)
-
-        for _, conta in contas.iterrows():
-            venc = str(conta["vencimento"] or "")
-            atrasada = False
-            try:
-                atrasada = int(conta["pago"]) == 0 and date.fromisoformat(venc) < date.today()
-            except Exception:
-                pass
-
-            with st.container(border=True):
-                c1, c2, c3, c4 = st.columns([3, 1.3, 1.4, 1.5])
-
-                c1.markdown(f"**{conta['descricao']}**")
-                c1.caption(f"{conta['categoria']} • Vencimento: {venc}")
-                c2.markdown(f"**{moeda(conta['valor'])}**")
-
-                if int(conta["pago"]) == 1:
-                    c3.success("PAGA")
-                elif atrasada:
-                    c3.error("ATRASADA")
                 else:
-                    c3.warning("PENDENTE")
 
-                if int(conta["pago"]) == 0:
-                    if c4.button("Marcar paga", key=f"pagar_{conta['id']}"):
-                        mov_id = registrar_movimento(
-                            date.today(),
-                            conta["descricao"],
-                            "Despesa",
-                            conta["categoria"],
-                            conta["valor"]
-                        )
-                        executar(
-                            "UPDATE contas SET pago = 1, movimento_id = ? WHERE id = ?",
-                            (mov_id, int(conta["id"]))
-                        )
-                        st.success("Pagamento registrado.")
-                        st.rerun()
-                else:
-                    if c4.button("Desfazer pagamento", key=f"desfazer_{conta['id']}"):
-                        if conta["movimento_id"]:
-                            executar(
-                                "DELETE FROM movimentos WHERE id = ?",
-                                (int(conta["movimento_id"]),)
-                            )
-                        executar(
-                            "UPDATE contas SET pago = 0, movimento_id = NULL WHERE id = ?",
-                            (int(conta["id"]),)
-                        )
-                        st.rerun()
-
-        st.markdown("**Excluir conta**")
-        conta_id = st.selectbox(
-            "Escolha a conta para excluir",
-            contas["id"].astype(int).tolist(),
-            key="excluir_conta"
-        )
-        if st.button("Excluir conta selecionada"):
-            executar("DELETE FROM contas WHERE id = ?", (int(conta_id),))
-            st.rerun()
-    else:
-        st.info("Nenhuma conta cadastrada.")
-
-
-# =========================================================
-# 4. INVESTIMENTOS
-# =========================================================
-
-elif pagina == "Investimentos":
-
-    titulo(
-        "PATRIMÔNIO",
-        "Investimentos",
-        "Acompanhe os valores registrados na carteira familiar."
-    )
-
-    with st.expander("＋ Cadastrar investimento", expanded=True):
-        with st.form("novo_investimento", clear_on_submit=True):
-            col1, col2 = st.columns(2)
-            nome = col1.text_input("Nome do ativo", placeholder="Ex.: CDB Banco X")
-            tipo = col2.selectbox(
-                "Classe",
-                ["Renda fixa", "Tesouro Direto", "Ações", "Fundos imobiliários", "Fundos", "Poupança", "Criptoativos", "Outros"]
-            )
-
-            col3, col4 = st.columns(2)
-            valor = col3.number_input("Valor atual/investido (R$)", min_value=0.01, step=100.0)
-            data_inv = col4.date_input("Data", value=date.today())
-
-            salvar = st.form_submit_button("Adicionar à carteira", use_container_width=True)
-
-            if salvar:
-                if nome.strip():
                     executar(
                         """
-                        INSERT INTO investimentos (nome, tipo, valor, data)
-                        VALUES (?, ?, ?, ?)
+                        INSERT INTO bills
+                        (due_date,description,category,amount,status,notes)
+                        VALUES (?,?,?,?,?,?)
                         """,
-                        (nome.strip(), tipo, valor, str(data_inv))
+                        (
+                            vencimento.isoformat(),
+                            descricao.strip(),
+                            categoria,
+                            float(valor),
+                            "Pendente",
+                            observacoes
+                        )
                     )
-                    st.success("Investimento cadastrado.")
+
+                    st.success("Conta cadastrada.")
                     st.rerun()
-                else:
-                    st.error("Informe o nome do investimento.")
 
-    invest = carregar_investimentos()
+    with aba2:
 
-    if not invest.empty:
-        total = invest["valor"].sum()
-        st.metric("Total registrado na carteira", moeda(total))
+        if not contas.empty:
 
-        por_tipo = invest.groupby("tipo")["valor"].sum().reset_index()
-        fig = px.pie(
-            por_tipo,
-            names="tipo",
-            values="valor",
-            hole=0.65,
-            color_discrete_sequence=[GREEN, BLUE, "#A78BFA", "#F5B95F", "#F06A75"]
-        )
-        fig = grafico_layout(fig, 300)
+            tabela = contas.copy()
 
-        c1, c2 = st.columns([1, 1.4])
-        with c1:
-            st.plotly_chart(fig, use_container_width=True)
-        with c2:
-            st.markdown("<div class='section-title'>Carteira de investimentos</div>", unsafe_allow_html=True)
-            tabela = invest.copy()
-            tabela["valor"] = tabela["valor"].apply(moeda)
+            datas = pd.to_datetime(
+                tabela.due_date,
+                errors="coerce"
+            )
+
+            tabela["Vencimento"] = datas.dt.strftime("%d/%m/%Y")
+            tabela["Valor"] = tabela.amount.map(dinheiro)
+
+            tabela["Situação"] = tabela.apply(
+                lambda r: (
+                    "Vencida"
+                    if r.status == "Pendente"
+                    and pd.notna(pd.to_datetime(r.due_date, errors="coerce"))
+                    and pd.to_datetime(r.due_date).date() < date.today()
+                    else r.status
+                ),
+                axis=1
+            )
+
             st.dataframe(
-                tabela[["nome", "tipo", "data", "valor"]].rename(columns={
-                    "nome": "Ativo",
-                    "tipo": "Classe",
-                    "data": "Data",
-                    "valor": "Valor"
-                }),
+                tabela[
+                    [
+                        "id", "Vencimento", "description",
+                        "category", "Valor", "Situação"
+                    ]
+                ].rename(
+                    columns={
+                        "id": "ID",
+                        "description": "Conta",
+                        "category": "Categoria"
+                    }
+                ),
                 use_container_width=True,
                 hide_index=True
             )
 
-        st.markdown("**Excluir investimento**")
-        inv_id = st.selectbox("Selecione o ID do investimento", invest["id"].astype(int).tolist())
-        if st.button("Excluir investimento selecionado"):
-            executar("DELETE FROM investimentos WHERE id = ?", (int(inv_id),))
-            st.rerun()
-    else:
-        st.info("Cadastre seus investimentos para acompanhar sua carteira.")
+            st.markdown("#### Atualizar situação")
+
+            with st.form("atualizar_conta"):
+
+                identificador = st.number_input(
+                    "ID da conta",
+                    min_value=1,
+                    step=1
+                )
+
+                acao = st.radio(
+                    "Ação",
+                    [
+                        "Marcar como paga",
+                        "Voltar para pendente"
+                    ],
+                    horizontal=True
+                )
+
+                data_pagamento = st.date_input(
+                    "Data do pagamento",
+                    date.today()
+                )
+
+                atualizar = st.form_submit_button(
+                    "Atualizar conta",
+                    type="primary"
+                )
+
+                if atualizar:
+
+                    if acao == "Marcar como paga":
+
+                        executar(
+                            """
+                            UPDATE bills
+                            SET status='Paga', paid_date=?
+                            WHERE id=?
+                            """,
+                            (
+                                data_pagamento.isoformat(),
+                                int(identificador)
+                            )
+                        )
+
+                    else:
+
+                        executar(
+                            """
+                            UPDATE bills
+                            SET status='Pendente', paid_date=NULL
+                            WHERE id=?
+                            """,
+                            (int(identificador),)
+                        )
+
+                    st.success("Atualização processada.")
+                    st.rerun()
+
+            with st.expander("Excluir conta"):
+
+                identificador = st.number_input(
+                    "ID para exclusão",
+                    min_value=1,
+                    step=1,
+                    key="excluir_conta"
+                )
+
+                if st.button("Excluir conta"):
+
+                    executar(
+                        "DELETE FROM bills WHERE id=?",
+                        (int(identificador),)
+                    )
+
+                    st.rerun()
+
+        else:
+            vazio("Suas contas cadastradas aparecerão nesta agenda.")
 
 
-# =========================================================
-# 5. RELATÓRIOS
-# =========================================================
+# =====================================================
+# INVESTIMENTOS
+# =====================================================
+
+elif pagina == "Investimentos":
+
+    aba1, aba2 = st.tabs([
+        "＋ Cadastrar investimento",
+        "Carteira"
+    ])
+
+    with aba1:
+
+        with st.form("form_investimento", clear_on_submit=True):
+
+            x, y = st.columns(2)
+
+            nome = x.text_input(
+                "Ativo / investimento",
+                placeholder="Ex.: Tesouro Selic"
+            )
+
+            classe = y.selectbox(
+                "Classe",
+                [
+                    "Renda fixa", "CDB", "Tesouro Direto",
+                    "Ações", "ETF", "Fundo imobiliário",
+                    "Fundos", "Criptoativos", "Outro"
+                ]
+            )
+
+            x, y = st.columns(2)
+
+            instituicao = x.text_input("Instituição")
+
+            valor = y.number_input(
+                "Valor aplicado (R$)",
+                min_value=0.01,
+                value=1000.0,
+                step=100.0
+            )
+
+            data = st.date_input(
+                "Data do aporte",
+                date.today()
+            )
+
+            observacoes = st.text_input("Observações")
+
+            salvar = st.form_submit_button(
+                "Adicionar à carteira",
+                type="primary",
+                use_container_width=True
+            )
+
+            if salvar:
+
+                if not nome.strip():
+
+                    st.error("Informe o nome do investimento.")
+
+                else:
+
+                    executar(
+                        """
+                        INSERT INTO investments
+                        (date,name,kind,institution,amount,notes)
+                        VALUES (?,?,?,?,?,?)
+                        """,
+                        (
+                            data.isoformat(),
+                            nome.strip(),
+                            classe,
+                            instituicao,
+                            float(valor),
+                            observacoes
+                        )
+                    )
+
+                    st.success("Investimento cadastrado.")
+                    st.rerun()
+
+    with aba2:
+
+        if not investimentos.empty:
+
+            st.metric(
+                "Total cadastrado na carteira",
+                dinheiro(investimentos.amount.sum())
+            )
+
+            distribuicao = investimentos.groupby(
+                "kind",
+                as_index=False
+            )["amount"].sum()
+
+            fig = px.pie(
+                distribuicao,
+                names="kind",
+                values="amount",
+                hole=.65,
+                color_discrete_sequence=[
+                    "#20c997", "#6ea8fe", "#f5c46a",
+                    "#ff6b78", "#9b8afb"
+                ]
+            )
+
+            st.plotly_chart(
+                configurar_grafico(fig),
+                use_container_width=True
+            )
+
+            tabela = investimentos.copy()
+
+            tabela["Data"] = pd.to_datetime(
+                tabela.date,
+                errors="coerce"
+            ).dt.strftime("%d/%m/%Y")
+
+            tabela["Valor aplicado"] = tabela.amount.map(dinheiro)
+
+            st.dataframe(
+                tabela[
+                    [
+                        "id", "Data", "name",
+                        "kind", "institution", "Valor aplicado"
+                    ]
+                ].rename(
+                    columns={
+                        "id": "ID",
+                        "name": "Ativo",
+                        "kind": "Classe",
+                        "institution": "Instituição"
+                    }
+                ),
+                use_container_width=True,
+                hide_index=True
+            )
+
+            st.caption(
+                "O valor cadastrado representa o valor informado no aporte. "
+                "Atualize-o periodicamente para acompanhar o valor de mercado."
+            )
+
+            with st.expander("Excluir investimento"):
+
+                identificador = st.number_input(
+                    "ID do investimento",
+                    min_value=1,
+                    step=1
+                )
+
+                if st.button("Excluir investimento"):
+
+                    executar(
+                        "DELETE FROM investments WHERE id=?",
+                        (int(identificador),)
+                    )
+
+                    st.rerun()
+
+        else:
+            vazio("Sua carteira aparecerá aqui quando você cadastrar investimentos.")
+
+
+# =====================================================
+# RELATÓRIOS
+# =====================================================
 
 elif pagina == "Relatórios":
 
-    titulo(
-        "ANÁLISE E DESEMPENHO",
-        "Relatórios",
-        "Entenda para onde seu dinheiro está indo e como sua família evolui."
-    )
+    if not movimentos.empty:
 
-    if not mov.empty:
-        rel = mov.copy()
-        rel["mes"] = rel["data"].dt.strftime("%Y-%m")
+        dados = movimentos.copy()
 
-        meses = sorted(rel["mes"].dropna().unique().tolist(), reverse=True)
-        mes_escolhido = st.selectbox("Período", meses)
+        dados["date"] = pd.to_datetime(
+            dados.date,
+            errors="coerce"
+        )
 
-        periodo = rel[rel["mes"] == mes_escolhido]
+        data_minima = dados.date.min().date()
+        data_maxima = dados.date.max().date()
 
-        rec_mes = periodo.loc[periodo["tipo"] == "Receita", "valor"].sum()
-        desp_mes = periodo.loc[periodo["tipo"] == "Despesa", "valor"].sum()
-        resultado = rec_mes - desp_mes
+        x, y = st.columns(2)
+
+        inicio = x.date_input("De", data_minima)
+        fim = y.date_input("Até", data_maxima)
+
+        filtrado = dados[
+            (dados.date.dt.date >= inicio)
+            & (dados.date.dt.date <= fim)
+        ]
+
+        receitas = filtrado.loc[
+            filtrado.type == "Receita", "amount"
+        ].sum()
+
+        despesas = filtrado.loc[
+            filtrado.type == "Despesa", "amount"
+        ].sum()
 
         a, b, c = st.columns(3)
-        a.metric("Receitas no período", moeda(rec_mes))
-        b.metric("Despesas no período", moeda(desp_mes))
-        c.metric("Resultado do período", moeda(resultado))
 
-        st.markdown("<div class='section-title'>Despesas por categoria</div>", unsafe_allow_html=True)
+        a.metric("Receitas", dinheiro(receitas))
+        b.metric("Despesas", dinheiro(despesas))
+        c.metric("Resultado", dinheiro(receitas - despesas))
 
-        gastos = periodo[periodo["tipo"] == "Despesa"]
-        if not gastos.empty:
-            cat = gastos.groupby("categoria")["valor"].sum().reset_index()
-            fig = px.bar(
-                cat.sort_values("valor"),
-                x="valor",
-                y="categoria",
-                orientation="h",
-                color="valor",
-                color_continuous_scale=["#245A50", GREEN],
-                labels={"valor": "Valor", "categoria": "Categoria"}
+        if not filtrado.empty:
+
+            categorias = filtrado[
+                filtrado.type == "Despesa"
+            ].groupby(
+                "category",
+                as_index=False
+            )["amount"].sum().sort_values(
+                "amount",
+                ascending=False
             )
-            fig = grafico_layout(fig, 350)
-            st.plotly_chart(fig, use_container_width=True)
+
+            if not categorias.empty:
+
+                st.markdown("### Despesas por categoria")
+
+                fig = px.bar(
+                    categorias,
+                    x="amount",
+                    y="category",
+                    orientation="h",
+                    color="amount",
+                    color_continuous_scale=[
+                        "#285b58",
+                        "#20c997"
+                    ]
+                )
+
+                fig.update_layout(
+                    xaxis_title="",
+                    yaxis_title="",
+                    coloraxis_showscale=False
+                )
+
+                st.plotly_chart(
+                    configurar_grafico(fig),
+                    use_container_width=True
+                )
+
+            st.download_button(
+                "Baixar relatório CSV",
+                filtrado.to_csv(index=False).encode("utf-8-sig"),
+                "relatorio_nexo.csv",
+                "text/csv"
+            )
+
         else:
-            st.info("Não há despesas neste período.")
+            vazio("Não existem movimentações neste intervalo.")
 
-        st.markdown("<div class='section-title'>Dados do período</div>", unsafe_allow_html=True)
-        tabela = periodo.copy()
-        tabela["data"] = tabela["data"].dt.strftime("%d/%m/%Y")
-        tabela["valor"] = tabela["valor"].apply(moeda)
-        st.dataframe(
-            tabela[["data", "descricao", "tipo", "categoria", "valor"]].rename(columns={
-                "data": "Data",
-                "descricao": "Descrição",
-                "tipo": "Tipo",
-                "categoria": "Categoria",
-                "valor": "Valor"
-            }),
-            use_container_width=True,
-            hide_index=True
-        )
-
-        csv = periodo.to_csv(index=False).encode("utf-8-sig")
-        st.download_button(
-            "⬇ Baixar relatório CSV",
-            data=csv,
-            file_name=f"relatorio_{mes_escolhido}.csv",
-            mime="text/csv"
-        )
     else:
-        st.info("Cadastre movimentações para gerar relatórios.")
+        vazio("Cadastre movimentações para gerar relatórios.")
 
 
-# =========================================================
-# 6. IMPORTAR DADOS
-# =========================================================
+# =====================================================
+# IMPORTAÇÃO DE PLANILHAS
+# =====================================================
 
 elif pagina == "Importar dados":
 
-    titulo(
-        "CENTRAL DE DADOS",
-        "Importar movimentações",
-        "Traga seus registros de planilhas Excel ou arquivos CSV."
-    )
+    st.markdown("### Importar extrato ou planilha")
 
-    st.info(
-        "A planilha precisa ter colunas de descrição, valor, data e tipo. "
-        "O tipo deve ser Receita ou Despesa. Valores negativos são interpretados como despesas."
+    st.write(
+        "Envie um arquivo CSV ou Excel e relacione "
+        "as colunas antes de importar."
     )
 
     arquivo = st.file_uploader(
-        "Selecione sua planilha",
+        "Selecionar arquivo",
         type=["csv", "xlsx", "xls"]
     )
 
-    if arquivo is not None:
+    if arquivo:
+
         try:
+
             if arquivo.name.lower().endswith(".csv"):
+
+                conteudo = arquivo.getvalue()
+
                 try:
-                    planilha = pd.read_csv(arquivo, sep=None, engine="python")
-                except Exception:
-                    arquivo.seek(0)
-                    planilha = pd.read_csv(arquivo, encoding="latin1")
+                    df = pd.read_csv(io.BytesIO(conteudo))
+                except UnicodeDecodeError:
+                    df = pd.read_csv(
+                        io.BytesIO(conteudo),
+                        encoding="latin-1"
+                    )
+
             else:
-                planilha = pd.read_excel(arquivo)
 
-            st.markdown("**Prévia dos dados**")
-            st.dataframe(planilha.head(20), use_container_width=True)
+                df = pd.read_excel(arquivo)
 
-            colunas = list(planilha.columns)
+            st.markdown("#### Prévia do arquivo")
 
-            c1, c2 = st.columns(2)
-            col_desc = c1.selectbox("Coluna da descrição", colunas)
-            col_valor = c2.selectbox("Coluna do valor", colunas)
+            st.dataframe(
+                df.head(10),
+                use_container_width=True,
+                hide_index=True
+            )
 
-            c3, c4 = st.columns(2)
-            col_data = c3.selectbox("Coluna da data", colunas)
-            opcao_tipo = ["Identificar pelo sinal do valor"] + colunas
-            col_tipo = c4.selectbox("Coluna do tipo (opcional)", opcao_tipo)
+            colunas = list(df.columns)
 
-            if st.button("Importar movimentações", use_container_width=True):
-                importadas = 0
-                erros = 0
+            with st.form("form_importacao"):
 
-                for _, linha in planilha.iterrows():
-                    try:
-                        descricao = str(linha[col_desc]).strip()
-                        valor_bruto = linha[col_valor]
+                x, y = st.columns(2)
 
-                        if pd.isna(valor_bruto) or not descricao or descricao == "nan":
-                            erros += 1
-                            continue
+                coluna_data = x.selectbox(
+                    "Coluna de data",
+                    colunas
+                )
 
-                        if isinstance(valor_bruto, str):
-                            valor_limpo = (
-                                valor_bruto.replace("R$", "")
-                                .replace(" ", "")
-                                .replace(".", "")
-                                .replace(",", ".")
+                coluna_valor = y.selectbox(
+                    "Coluna de valor",
+                    colunas
+                )
+
+                x, y = st.columns(2)
+
+                coluna_descricao = x.selectbox(
+                    "Coluna de descrição",
+                    ["(Sem descrição)"] + colunas
+                )
+
+                coluna_tipo = y.selectbox(
+                    "Coluna de tipo",
+                    ["(Definir manualmente)"] + colunas
+                )
+
+                tipo_padrao = st.selectbox(
+                    "Tipo padrão",
+                    ["Despesa", "Receita"]
+                )
+
+                categoria = st.selectbox(
+                    "Categoria padrão",
+                    [
+                        "Outros", "Moradia", "Alimentação",
+                        "Transporte", "Saúde", "Educação",
+                        "Lazer", "Salário", "Renda extra"
+                    ]
+                )
+
+                conta = st.selectbox(
+                    "Conta / meio",
+                    [
+                        "Conta principal",
+                        "Conta conjunta",
+                        "Cartão de crédito",
+                        "Dinheiro",
+                        "Outro"
+                    ]
+                )
+
+                importar = st.form_submit_button(
+                    "Importar lançamentos",
+                    type="primary"
+                )
+
+                if importar:
+
+                    quantidade = 0
+                    erros = 0
+
+                    for _, linha in df.iterrows():
+
+                        try:
+
+                            data = pd.to_datetime(
+                                linha[coluna_data],
+                                dayfirst=True,
+                                errors="raise"
+                            ).date().isoformat()
+
+                            valor_original = linha[coluna_valor]
+
+                            if isinstance(valor_original, str):
+
+                                valor = float(
+                                    valor_original
+                                    .replace("R$", "")
+                                    .replace(".", "")
+                                    .replace(",", ".")
+                                    .strip()
+                                )
+
+                            else:
+
+                                valor = float(valor_original)
+
+                            if valor == 0:
+                                continue
+
+                            tipo = tipo_padrao
+
+                            if coluna_tipo != "(Definir manualmente)":
+
+                                tipo_original = str(
+                                    linha[coluna_tipo]
+                                ).lower()
+
+                                tipo = (
+                                    "Receita"
+                                    if any(
+                                        palavra in tipo_original
+                                        for palavra in [
+                                            "receita",
+                                            "credito",
+                                            "crédito",
+                                            "entrada",
+                                            "income"
+                                        ]
+                                    )
+                                    else "Despesa"
+                                )
+
+                            descricao = (
+                                ""
+                                if coluna_descricao == "(Sem descrição)"
+                                else str(linha[coluna_descricao])
                             )
-                            valor_num = float(valor_limpo)
-                        else:
-                            valor_num = float(valor_bruto)
 
-                        if col_tipo == "Identificar pelo sinal do valor":
-                            tipo_mov = "Despesa" if valor_num < 0 else "Receita"
-                        else:
-                            tipo_original = str(linha[col_tipo]).strip().lower()
-                            tipo_mov = "Despesa" if "desp" in tipo_original else "Receita"
+                            executar(
+                                """
+                                INSERT INTO transactions
+                                (date,type,category,description,account,amount)
+                                VALUES (?,?,?,?,?,?)
+                                """,
+                                (
+                                    data,
+                                    tipo,
+                                    categoria,
+                                    descricao,
+                                    conta,
+                                    abs(valor)
+                                )
+                            )
 
-                        valor_num = abs(valor_num)
-                        data_linha = pd.to_datetime(linha[col_data], dayfirst=True, errors="coerce")
+                            quantidade += 1
 
-                        if pd.isna(data_linha):
+                        except Exception:
                             erros += 1
-                            continue
 
-                        registrar_movimento(
-                            data_linha.date(),
-                            descricao,
-                            tipo_mov,
-                            "Importado",
-                            valor_num
+                    st.success(
+                        f"{quantidade} lançamento(s) importado(s)."
+                    )
+
+                    if erros:
+                        st.warning(
+                            f"{erros} linha(s) não puderam ser importadas."
                         )
-                        importadas += 1
 
-                    except Exception:
-                        erros += 1
+                    st.warning(
+                        "A importação não detecta duplicidades automaticamente. "
+                        "Confira o arquivo para evitar registros repetidos."
+                    )
 
-                st.success(f"{importadas} movimentações importadas.")
-                if erros:
-                    st.warning(f"{erros} linhas não puderam ser importadas.")
-                st.rerun()
+                    st.rerun()
 
         except Exception as erro:
-            st.error(f"Não foi possível ler o arquivo: {erro}")
+
+            st.error(
+                f"Não foi possível ler o arquivo: {erro}"
+            )
 
 
-# =========================================================
+# =====================================================
 # RODAPÉ
-# =========================================================
+# =====================================================
 
-st.markdown("<br><hr>", unsafe_allow_html=True)
-st.markdown(
-    "<div style='text-align:center;color:#71819A;font-size:11px'>"
-    "NEXO FINANCEIRO • GESTÃO FAMILIAR • SEUS DADOS, SUA VISÃO"
-    "</div>",
-    unsafe_allow_html=True
+st.divider()
+
+st.caption(
+    "NEXO • Organização financeira familiar. "
+    "Confira os lançamentos importados e mantenha cópias de segurança."
 )
