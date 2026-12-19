@@ -102,7 +102,15 @@ if USAR_POSTGRES and "sslmode" not in DATABASE_URL:
 
 def _conectar_postgres():
     import psycopg2
-    return psycopg2.connect(DATABASE_URL)
+    try:
+        return psycopg2.connect(DATABASE_URL)
+    except Exception as erro:
+        st.error(
+            "Não foi possível conectar ao banco de dados (Supabase). "
+            "Verifique a DATABASE_URL nos secrets. Detalhes: "
+            f"{type(erro).__name__}: {erro}"
+        )
+        st.stop()
 
 
 def conectar():
