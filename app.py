@@ -329,7 +329,7 @@ def configurar_grafico(fig):
     return fig
 
 
-def vazio(mensagem):
+def vazio(mensagem="Nenhum registro encontrado."):
     st.markdown(
         f"""
         <div class="panel"
