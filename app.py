@@ -29,36 +29,54 @@ DB_PATH = os.getenv("DB_PATH", "nexo_financeiro.db")
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-:root{--bg:#f5f7fa;--panel:#ffffff;--line:#e5eaf0;--text:#182433;--muted:#718096;--green:#079b72;--red:#dc4255;--shadow:0 8px 26px rgba(20,35,55,.06)}
+:root{--bg:#07111f;--panel:#101d2d;--panel2:#142438;--line:rgba(128,165,190,.17);--text:#edf7f6;--muted:#8ca3b5;--green:#20e0a0;--green2:#00b982;--red:#ff657d;--cyan:#50d9e8;--shadow:0 18px 55px rgba(0,0,0,.28)}
 html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
-.stApp{background:var(--bg);color:var(--text)}
-[data-testid="stHeader"]{background:rgba(245,247,250,.92)}
-[data-testid="stSidebar"]{background:#fff;border-right:1px solid var(--line)}
+.stApp{background:radial-gradient(ellipse at 78% 0%,rgba(0,190,150,.12),transparent 32%),radial-gradient(ellipse at 5% 35%,rgba(35,105,170,.12),transparent 34%),var(--bg);color:var(--text)}
+[data-testid="stHeader"]{background:rgba(7,17,31,.82);backdrop-filter:blur(16px)}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#0c1929,#091321);border-right:1px solid var(--line)}
 [data-testid="stSidebar"] *{color:var(--text)}
-.block-container{padding-top:1.7rem;padding-bottom:3rem;max-width:1500px}
-h1,h2,h3{font-family:'Manrope',sans-serif!important;color:var(--text);letter-spacing:-.5px}
-h1{font-size:2rem!important;font-weight:800!important}
-div[data-testid="stMetric"]{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 19px;box-shadow:var(--shadow)}
+.block-container{padding-top:1.7rem;padding-bottom:3rem;max-width:1540px}
+h1,h2,h3{font-family:'Manrope',sans-serif!important;color:var(--text)!important;letter-spacing:-.6px}
+h1{font-size:2.15rem!important;font-weight:800!important}
+h2,h3{font-weight:750!important}
+p, label, .stMarkdown, [data-testid="stCaptionContainer"]{color:inherit}
+div[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(22,43,62,.96),rgba(13,29,45,.96));border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);transition:transform .25s ease,border-color .25s ease}
+div[data-testid="stMetric"]:hover{transform:translateY(-4px);border-color:rgba(32,224,160,.5)}
 div[data-testid="stMetricLabel"]{color:var(--muted)!important}
-div[data-testid="stMetricValue"]{color:var(--text)!important;font-family:'Manrope';font-weight:800}
-.stButton>button,.stDownloadButton>button{border-radius:11px;border:1px solid #dce5ec;background:#fff;color:#233247;font-weight:700;min-height:2.65rem;transition:all .18s ease}
-.stButton>button:hover,.stDownloadButton>button:hover{border-color:#079b72;color:#078765;background:#f0fbf7}
-.stButton>button[kind="primary"]{background:#079b72;color:#fff;border:0}
-.stTextInput input,.stNumberInput input,.stDateInput input,.stSelectbox div[data-baseweb="select"],.stTextArea textarea{background:#fff!important;color:#182433!important;border-color:#dce5ec!important;border-radius:10px!important}
-[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+div[data-testid="stMetricValue"]{color:#f2fffc!important;font-family:'Manrope';font-weight:800}
+div[data-testid="stMetricDelta"]{font-weight:700}
+.stButton>button,.stDownloadButton>button,.stFormSubmitButton>button{border-radius:12px;border:1px solid rgba(116,166,185,.25);background:linear-gradient(135deg,#152b40,#102235);color:#eaf8f5;font-weight:750;min-height:2.7rem;transition:all .22s ease;box-shadow:0 5px 18px rgba(0,0,0,.15)}
+.stButton>button:hover,.stDownloadButton>button:hover,.stFormSubmitButton>button:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,210,150,.13)}
+.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(120deg,#00a979,#20dfa0);color:#031a17;border:0}
+.stTextInput input,.stNumberInput input,.stDateInput input,.stSelectbox div[data-baseweb="select"],.stMultiSelect div[data-baseweb="select"],.stTextArea textarea{background:#0d1b2b!important;color:#edf7f6!important;border:1px solid rgba(128,165,190,.24)!important;border-radius:11px!important}
+[data-baseweb="popover"],[data-baseweb="menu"]{background:#122337!important;color:#edf7f6!important}
+[data-testid="stDataFrame"],[data-testid="stTable"]{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#0e1b2a}
+[data-testid="stTabs"] button{color:#91a8b8!important;font-weight:700}
+[data-testid="stTabs"] button[aria-selected="true"]{color:var(--green)!important;border-bottom-color:var(--green)!important}
+[data-testid="stExpander"]{background:rgba(16,31,48,.82);border:1px solid var(--line);border-radius:15px}
+[data-testid="stAlert"]{background:rgba(18,43,58,.92);border:1px solid var(--line);border-radius:14px;color:var(--text)}
+[data-testid="stRadio"] label,[data-testid="stCheckbox"] label{font-weight:650;color:var(--text)}
+[data-testid="stFileUploader"]{background:rgba(16,31,48,.7);border:1px dashed rgba(32,224,160,.35);border-radius:16px;padding:12px}
 hr{border-color:var(--line)}
-.orion-brand{display:flex;align-items:center;gap:11px;padding:7px 0 22px}
-.orion-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#0b9c78,#70d8b7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;box-shadow:0 5px 14px rgba(7,155,114,.2)}
-.orion-name{font-family:'Manrope';font-weight:800;font-size:22px;letter-spacing:2px;color:#182433}
-.orion-sub,.kicker{color:#8290a2;font-size:10px;letter-spacing:1.35px;text-transform:uppercase}
-.hero{background:radial-gradient(circle at 85% 10%,rgba(7,155,114,.12),transparent 30%),linear-gradient(135deg,#fff,#f2faf7);border:1px solid #dcece5;border-radius:21px;padding:25px 27px;box-shadow:var(--shadow)}
-.hero-label{color:#68798b;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
-.hero-value{color:#172b35;font-family:'Manrope';font-size:35px;font-weight:800;letter-spacing:-1px;margin:6px 0}
-.hero-foot{color:#078765;font-size:13px;font-weight:700}
-.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px 20px;box-shadow:var(--shadow)}
-div[data-testid="stTabs"] button{color:#718096}
-div[data-testid="stTabs"] button[aria-selected="true"]{color:#078765}
-[data-testid="stRadio"] label{font-weight:650}
+.orion-brand{display:flex;align-items:center;gap:12px;padding:8px 0 24px}
+.orion-mark{width:46px;height:46px;border-radius:15px;background:radial-gradient(circle at 30% 20%,#6effd0,#00a879 55%,#075d69);color:#031b18;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:900;box-shadow:0 0 26px rgba(32,224,160,.35);animation:orionPulse 3.4s ease-in-out infinite}
+.orion-name{font-family:'Manrope';font-weight:800;font-size:23px;letter-spacing:2.5px;color:#f0fffb}
+.orion-sub,.kicker{color:#7e9bad;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 84% 15%,rgba(32,224,160,.2),transparent 28%),linear-gradient(120deg,#142b40,#0b1b2b 72%);border:1px solid rgba(32,224,160,.25);border-radius:24px;padding:27px 30px;box-shadow:0 20px 65px rgba(0,0,0,.3);animation:riseIn .7s ease both}
+.hero:after{content:'$';position:absolute;right:7%;top:-48px;font-family:'Manrope';font-size:190px;font-weight:800;color:rgba(64,255,190,.055);line-height:1;animation:dollarFloat 6s ease-in-out infinite;pointer-events:none}
+.hero-label{color:#9bb4c2;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:750}
+.hero-value{position:relative;z-index:1;color:#f1fffb;font-family:'Manrope';font-size:clamp(30px,3vw,43px);font-weight:800;letter-spacing:-1.5px;margin:7px 0;text-shadow:0 0 24px rgba(32,224,160,.13)}
+.hero-foot{color:var(--green);font-size:13px;font-weight:750}
+.panel{background:linear-gradient(145deg,rgba(20,39,58,.96),rgba(12,27,43,.96));border:1px solid var(--line);border-radius:19px;padding:19px 21px;box-shadow:var(--shadow)}
+.kicker{margin-bottom:8px;color:var(--green)!important}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:8px 10px;border-radius:10px;transition:background .2s ease}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:rgba(32,224,160,.09)}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:rgba(32,224,160,.13)}
+[data-testid="stPlotlyChart"]{background:linear-gradient(145deg,rgba(17,34,51,.72),rgba(10,24,39,.55));border:1px solid var(--line);border-radius:18px;padding:8px}
+@keyframes orionPulse{0%,100%{box-shadow:0 0 18px rgba(32,224,160,.25)}50%{box-shadow:0 0 34px rgba(32,224,160,.55)}}
+@keyframes dollarFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(13px) rotate(5deg)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 footer{visibility:hidden}
 </style>
 """, unsafe_allow_html=True)
@@ -149,17 +167,18 @@ def configurar_grafico(fig):
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             family="DM Sans",
-            color="#344256"
+            color="#d6e7e8"
         ),
         margin=dict(l=10, r=10, t=25, b=10),
         legend=dict(
+            font=dict(color="#c4d8dc"),
             orientation="h",
             y=1.12,
             x=0
         ),
         xaxis=dict(showgrid=False),
         yaxis=dict(
-            gridcolor="#e7edf2",
+            gridcolor="rgba(140,175,190,.16)",
             tickprefix="R$ "
         )
     )
@@ -203,7 +222,7 @@ with st.sidebar:
 
     st.markdown("""
     <div class="orion-brand">
-        <div class="orion-mark">◈</div>
+        <div class="orion-mark">$</div>
         <div>
             <div class="orion-name">ORION</div>
             <div class="orion-sub">FINANÇAS EM FAMÍLIA</div>
@@ -452,7 +471,7 @@ if pagina == "Visão geral":
                 graf = filtrados.copy()
                 graf["Mês"] = graf["date"].dt.to_period("M").astype(str)
                 mensal = graf.groupby(["Mês", "type"], as_index=False)["amount"].sum()
-                fig = px.bar(mensal, x="Mês", y="amount", color="type", barmode="group", color_discrete_map={"Receita":"#079b72", "Despesa":"#dc4255"})
+                fig = px.bar(mensal, x="Mês", y="amount", color="type", barmode="group", color_discrete_map={"Receita":"#20e0a0", "Despesa":"#ff657d"})
                 fig.update_layout(xaxis_title="", yaxis_title="", legend_title="")
                 st.plotly_chart(configurar_grafico(fig), use_container_width=True)
             else:
@@ -464,7 +483,7 @@ if pagina == "Visão geral":
             gastos = filtrados[filtrados["type"] == "Despesa"] if not filtrados.empty else pd.DataFrame()
             if not gastos.empty:
                 cats = gastos.groupby("category", as_index=False)["amount"].sum()
-                fig = px.pie(cats, names="category", values="amount", hole=.68, color_discrete_sequence=["#079b72", "#75b9a6", "#e3ad55", "#dc4255", "#8a80c8", "#5da6c8"])
+                fig = px.pie(cats, names="category", values="amount", hole=.68, color_discrete_sequence=["#20e0a0", "#50d9e8", "#e8b65c", "#ff657d", "#9d8bff", "#4b9ed0"])
                 fig.update_layout(margin=dict(l=0,r=0,t=10,b=0), legend_title="")
                 st.plotly_chart(fig, use_container_width=True)
             else:
@@ -928,8 +947,8 @@ elif pagina == "Investimentos":
                 values="amount",
                 hole=.65,
                 color_discrete_sequence=[
-                    "#20c997", "#6ea8fe", "#f5c46a",
-                    "#ff6b78", "#9b8afb"
+                    "#20e0a0", "#50d9e8", "#e8b65c",
+                    "#ff657d", "#9d8bff"
                 ]
             )
 
