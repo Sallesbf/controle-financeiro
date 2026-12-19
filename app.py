@@ -9,11 +9,11 @@ import plotly.express as px
 import streamlit as st
 
 # =====================================================
-# NEXO - CONTROLE FINANCEIRO FAMILIAR
+# ORION - CONTROLE FINANCEIRO FAMILIAR
 # =====================================================
 
 st.set_page_config(
-    page_title="NEXO | Finanças da Família",
+    page_title="ORION | Gestão Financeira Inteligente",
     page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -29,200 +29,37 @@ DB_PATH = os.getenv("DB_PATH", "nexo_financeiro.db")
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-
-:root {
-    --bg: #0b1120;
-    --panel: #111b2e;
-    --line: #25344d;
-    --text: #edf3fb;
-    --muted: #91a0b8;
-    --green: #20c997;
-    --red: #ff6b78;
-}
-
-html, body, [class*="css"] {
-    font-family: 'DM Sans', sans-serif;
-}
-
-.stApp {
-    background: var(--bg);
-    color: var(--text);
-}
-
-[data-testid="stHeader"] {
-    background: rgba(11,17,32,.92);
-}
-
-[data-testid="stSidebar"] {
-    background: #0e1728;
-    border-right: 1px solid var(--line);
-}
-
-[data-testid="stSidebar"] * {
-    color: var(--text);
-}
-
-.block-container {
-    padding-top: 1.7rem;
-    padding-bottom: 3rem;
-    max-width: 1500px;
-}
-
-h1, h2, h3 {
-    font-family: 'Manrope', sans-serif !important;
-    color: var(--text);
-    letter-spacing: -.5px;
-}
-
-h1 {
-    font-size: 2rem !important;
-    font-weight: 800 !important;
-}
-
-div[data-testid="stMetric"] {
-    background: linear-gradient(145deg,#14223a,#101a2c);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 16px 18px;
-}
-
-div[data-testid="stMetricLabel"] {
-    color: var(--muted) !important;
-}
-
-div[data-testid="stMetricValue"] {
-    color: var(--text) !important;
-    font-family: 'Manrope';
-}
-
-.stButton > button,
-.stDownloadButton > button {
-    border-radius: 10px;
-    border: 1px solid #2c405e;
-    background: #172740;
-    color: #edf3fb;
-    font-weight: 650;
-    min-height: 2.55rem;
-}
-
-.stButton > button:hover,
-.stDownloadButton > button:hover {
-    border-color: var(--green);
-    color: var(--green);
-}
-
-.stButton > button[kind="primary"] {
-    background: var(--green);
-    color: #071711;
-    border: 0;
-}
-
-.stTextInput input,
-.stNumberInput input,
-.stDateInput input,
-.stSelectbox div[data-baseweb="select"],
-.stTextArea textarea {
-    background: #101b2e !important;
-    color: var(--text) !important;
-    border-color: #2a3a54 !important;
-    border-radius: 9px !important;
-}
-
-[data-testid="stDataFrame"] {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-hr {
-    border-color: var(--line);
-}
-
-.nexo-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 0 20px;
-}
-
-.nexo-mark {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: linear-gradient(135deg,#20c997,#75e2bd);
-    color: #062016;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 23px;
-    font-weight: 900;
-}
-
-.nexo-name {
-    font-family: 'Manrope';
-    font-weight: 800;
-    font-size: 22px;
-    letter-spacing: 1.5px;
-    color: #f4f8ff;
-}
-
-.nexo-sub, .kicker {
-    color: #91a0b8;
-    font-size: 11px;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
-}
-
-.hero {
-    background:
-        radial-gradient(circle at 85% 10%,rgba(32,201,151,.18),transparent 30%),
-        linear-gradient(135deg,#172942,#101a2c);
-    border: 1px solid #2a4059;
-    border-radius: 20px;
-    padding: 24px 26px;
-}
-
-.hero-label {
-    color: #a9b8cc;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    font-weight: 700;
-}
-
-.hero-value {
-    color: #f5f8ff;
-    font-family: 'Manrope';
-    font-size: 35px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    margin: 6px 0;
-}
-
-.hero-foot {
-    color: #20c997;
-    font-size: 13px;
-    font-weight: 650;
-}
-
-.panel {
-    background: #111b2e;
-    border: 1px solid #25344d;
-    border-radius: 16px;
-    padding: 18px 20px;
-}
-
-div[data-testid="stTabs"] button {
-    color: #9eacc0;
-}
-
-div[data-testid="stTabs"] button[aria-selected="true"] {
-    color: #20c997;
-}
-
-footer {
-    visibility: hidden;
-}
+:root{--bg:#f5f7fa;--panel:#ffffff;--line:#e5eaf0;--text:#182433;--muted:#718096;--green:#079b72;--red:#dc4255;--shadow:0 8px 26px rgba(20,35,55,.06)}
+html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
+.stApp{background:var(--bg);color:var(--text)}
+[data-testid="stHeader"]{background:rgba(245,247,250,.92)}
+[data-testid="stSidebar"]{background:#fff;border-right:1px solid var(--line)}
+[data-testid="stSidebar"] *{color:var(--text)}
+.block-container{padding-top:1.7rem;padding-bottom:3rem;max-width:1500px}
+h1,h2,h3{font-family:'Manrope',sans-serif!important;color:var(--text);letter-spacing:-.5px}
+h1{font-size:2rem!important;font-weight:800!important}
+div[data-testid="stMetric"]{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 19px;box-shadow:var(--shadow)}
+div[data-testid="stMetricLabel"]{color:var(--muted)!important}
+div[data-testid="stMetricValue"]{color:var(--text)!important;font-family:'Manrope';font-weight:800}
+.stButton>button,.stDownloadButton>button{border-radius:11px;border:1px solid #dce5ec;background:#fff;color:#233247;font-weight:700;min-height:2.65rem;transition:all .18s ease}
+.stButton>button:hover,.stDownloadButton>button:hover{border-color:#079b72;color:#078765;background:#f0fbf7}
+.stButton>button[kind="primary"]{background:#079b72;color:#fff;border:0}
+.stTextInput input,.stNumberInput input,.stDateInput input,.stSelectbox div[data-baseweb="select"],.stTextArea textarea{background:#fff!important;color:#182433!important;border-color:#dce5ec!important;border-radius:10px!important}
+[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+hr{border-color:var(--line)}
+.orion-brand{display:flex;align-items:center;gap:11px;padding:7px 0 22px}
+.orion-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#0b9c78,#70d8b7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;box-shadow:0 5px 14px rgba(7,155,114,.2)}
+.orion-name{font-family:'Manrope';font-weight:800;font-size:22px;letter-spacing:2px;color:#182433}
+.orion-sub,.kicker{color:#8290a2;font-size:10px;letter-spacing:1.35px;text-transform:uppercase}
+.hero{background:radial-gradient(circle at 85% 10%,rgba(7,155,114,.12),transparent 30%),linear-gradient(135deg,#fff,#f2faf7);border:1px solid #dcece5;border-radius:21px;padding:25px 27px;box-shadow:var(--shadow)}
+.hero-label{color:#68798b;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+.hero-value{color:#172b35;font-family:'Manrope';font-size:35px;font-weight:800;letter-spacing:-1px;margin:6px 0}
+.hero-foot{color:#078765;font-size:13px;font-weight:700}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px 20px;box-shadow:var(--shadow)}
+div[data-testid="stTabs"] button{color:#718096}
+div[data-testid="stTabs"] button[aria-selected="true"]{color:#078765}
+[data-testid="stRadio"] label{font-weight:650}
+footer{visibility:hidden}
 </style>
 """, unsafe_allow_html=True)
 
@@ -312,7 +149,7 @@ def configurar_grafico(fig):
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             family="DM Sans",
-            color="#dce6f3"
+            color="#344256"
         ),
         margin=dict(l=10, r=10, t=25, b=10),
         legend=dict(
@@ -322,7 +159,7 @@ def configurar_grafico(fig):
         ),
         xaxis=dict(showgrid=False),
         yaxis=dict(
-            gridcolor="#26364e",
+            gridcolor="#e7edf2",
             tickprefix="R$ "
         )
     )
@@ -365,26 +202,28 @@ investimentos = consultar(
 with st.sidebar:
 
     st.markdown("""
-    <div class="nexo-brand">
-        <div class="nexo-mark">◈</div>
+    <div class="orion-brand">
+        <div class="orion-mark">◈</div>
         <div>
-            <div class="nexo-name">NEXO</div>
-            <div class="nexo-sub">FINANÇAS EM FAMÍLIA</div>
+            <div class="orion-name">ORION</div>
+            <div class="orion-sub">FINANÇAS EM FAMÍLIA</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    pagina = st.radio(
-        "MENU PRINCIPAL",
+    pagina_menu = st.radio(
+        "NAVEGAÇÃO PRINCIPAL",
         [
-            "Visão geral",
-            "Movimentações",
-            "Contas a pagar",
-            "Investimentos",
-            "Relatórios",
-            "Importar dados"
-        ]
+            "⌂  Visão geral",
+            "⇄  Movimentações",
+            "▣  Contas a pagar",
+            "◈  Investimentos",
+            "▤  Relatórios",
+            "⇧  Importar dados"
+        ],
+        label_visibility="visible"
     )
+    pagina = pagina_menu.split("  ", 1)[1]
 
     st.divider()
 
@@ -395,7 +234,7 @@ with st.sidebar:
     )
 
     st.caption("Uma visão financeira compartilhada.")
-    st.caption("NEXO • Versão 2.0")
+    st.caption("ORION • Gestão Financeira Inteligente")
 
 
 # =====================================================
@@ -522,13 +361,13 @@ titulos = {
     ),
     "Importar dados": (
         "Importar dados",
-        "Traga seus extratos e planilhas para o NEXO."
+        "Traga seus extratos e planilhas para o ORION."
     )
 }
 
 st.markdown(
     f"""
-    <div class="kicker">NEXO / FINANÇAS FAMILIARES</div>
+    <div class="kicker">ORION / FINANÇAS FAMILIARES</div>
     <h1>{titulos[pagina][0]}</h1>
     <p style="color:#91a0b8;margin-top:-8px">
     {titulos[pagina][1]}
@@ -551,234 +390,100 @@ if demonstracao:
 if pagina == "Visão geral":
 
     hoje = date.today()
-    inicio_mes = hoje.replace(day=1).isoformat()
-
-    if not movimentos_tela.empty:
-
-        movimentos_tela["date"] = pd.to_datetime(
-            movimentos_tela["date"],
-            errors="coerce"
-        )
-
-        mes = movimentos_tela[
-            movimentos_tela["date"] >= pd.Timestamp(inicio_mes)
-        ]
-
-        receitas = mes.loc[
-            mes.type == "Receita", "amount"
-        ].sum()
-
-        despesas = mes.loc[
-            mes.type == "Despesa", "amount"
-        ].sum()
-
-        saldo = (
-            movimentos_tela.loc[
-                movimentos_tela.type == "Receita", "amount"
-            ].sum()
-            -
-            movimentos_tela.loc[
-                movimentos_tela.type == "Despesa", "amount"
-            ].sum()
-        )
-
+    base = movimentos_tela.copy()
+    if not base.empty:
+        base["date"] = pd.to_datetime(base["date"], errors="coerce")
+        base["amount"] = pd.to_numeric(base["amount"], errors="coerce").fillna(0)
+        base = base.dropna(subset=["date"])
+        data_ini = base["date"].min().date()
+        data_fim = base["date"].max().date()
     else:
-        receitas = despesas = saldo = 0
+        data_ini = hoje.replace(day=1)
+        data_fim = hoje
 
-    total_investido = (
-        investimentos_tela.amount.sum()
-        if not investimentos_tela.empty else 0
-    )
+    st.markdown("### Personalize sua visão")
+    f1, f2 = st.columns([1, 1.6])
+    with f1:
+        periodo = st.date_input("Período de análise", value=(data_ini, data_fim), key="visao_periodo")
+    topicos = ["Patrimônio", "Resumo do período", "Contas a pagar", "Investimentos", "Fluxo financeiro", "Despesas por categoria", "Atividades recentes"]
+    with f2:
+        escolhidos = st.multiselect("O que deseja visualizar?", topicos, default=topicos, key="visao_topicos")
 
-    pendente = (
-        contas_tela.loc[
-            contas_tela.status == "Pendente", "amount"
-        ].sum()
-        if not contas_tela.empty else 0
-    )
-
-    vencido = 0
-
-    if not contas_tela.empty:
-        datas = pd.to_datetime(
-            contas_tela.due_date,
-            errors="coerce"
-        )
-
-        vencido = contas_tela[
-            (contas_tela.status == "Pendente")
-            & (datas.dt.date < hoje)
-        ]["amount"].sum()
-
-    col1, col2 = st.columns([1.55, 1])
-
-    with col1:
-
-        st.markdown(
-            f"""
-            <div class="hero">
-                <div class="hero-label">
-                    Patrimônio acompanhado
-                </div>
-                <div class="hero-value">
-                    {dinheiro(saldo + total_investido)}
-                </div>
-                <div class="hero-foot">
-                    Visão consolidada da família
-                </div>
-                <div style="color:#91a0b8;font-size:12px;margin-top:14px">
-                    Saldo acumulado estimado + investimentos cadastrados
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-    with col2:
-
-        st.markdown(
-            '<div class="panel">',
-            unsafe_allow_html=True
-        )
-
-        st.markdown("**Resumo do mês**")
-        st.metric("Receitas", dinheiro(receitas))
-        st.metric("Despesas", dinheiro(despesas))
-
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    a, b, c, d = st.columns(4)
-
-    a.metric("Saldo acumulado", dinheiro(saldo))
-    b.metric("Investimentos", dinheiro(total_investido))
-    c.metric("Contas pendentes", dinheiro(pendente))
-    d.metric(
-        "Contas vencidas",
-        dinheiro(vencido),
-        delta="Atenção" if vencido else "Em dia",
-        delta_color="inverse" if vencido else "normal"
-    )
-
-    esquerda, direita = st.columns([1.4, 1])
-
-    with esquerda:
-
-        st.markdown("### Fluxo financeiro")
-
-        if not movimentos_tela.empty:
-
-            dados = movimentos_tela.copy()
-            dados["date"] = pd.to_datetime(
-                dados["date"],
-                errors="coerce"
-            )
-            dados = dados.dropna(subset=["date"])
-            dados["Mês"] = dados.date.dt.to_period("M").astype(str)
-
-            mensal = dados.groupby(
-                ["Mês", "type"],
-                as_index=False
-            )["amount"].sum()
-
-            fig = px.bar(
-                mensal,
-                x="Mês",
-                y="amount",
-                color="type",
-                barmode="group",
-                color_discrete_map={
-                    "Receita": "#20c997",
-                    "Despesa": "#ff6b78"
-                }
-            )
-
-            fig.update_layout(
-                xaxis_title="",
-                yaxis_title="",
-                legend_title=""
-            )
-
-            st.plotly_chart(
-                configurar_grafico(fig),
-                use_container_width=True
-            )
-
-        else:
-            vazio()
-
-    with direita:
-
-        st.markdown("### Despesas por categoria")
-
-        despesas_df = movimentos_tela[
-            movimentos_tela.type == "Despesa"
-        ] if not movimentos_tela.empty else pd.DataFrame()
-
-        if not despesas_df.empty:
-
-            categorias = despesas_df.groupby(
-                "category",
-                as_index=False
-            )["amount"].sum()
-
-            fig = px.pie(
-                categorias,
-                names="category",
-                values="amount",
-                hole=.68,
-                color_discrete_sequence=[
-                    "#20c997", "#6ea8fe", "#f5c46a",
-                    "#ff6b78", "#9b8afb", "#4dd0e1"
-                ]
-            )
-
-            fig.update_layout(
-                margin=dict(l=0, r=0, t=10, b=0),
-                legend_title=""
-            )
-
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
-
-        else:
-            vazio()
-
-    st.markdown("### Atividade recente")
-
-    if not movimentos_tela.empty:
-
-        recentes = movimentos_tela.copy()
-
-        recentes["Data"] = pd.to_datetime(
-            recentes.date,
-            errors="coerce"
-        ).dt.strftime("%d/%m/%Y")
-
-        recentes["Valor"] = recentes.apply(
-            lambda x: (
-                "+" if x.type == "Receita" else "−"
-            ) + dinheiro(x.amount),
-            axis=1
-        )
-
-        st.dataframe(
-            recentes[
-                ["Data", "description", "category", "type", "Valor"]
-            ].head(8).rename(
-                columns={
-                    "description": "Descrição",
-                    "category": "Categoria",
-                    "type": "Tipo"
-                }
-            ),
-            use_container_width=True,
-            hide_index=True
-        )
-
+    if isinstance(periodo, tuple) and len(periodo) == 2:
+        inicio_filtro, fim_filtro = periodo
     else:
-        vazio("Ainda não há movimentações cadastradas.")
+        inicio_filtro, fim_filtro = data_ini, data_fim
+
+    filtrados = base[(base["date"].dt.date >= inicio_filtro) & (base["date"].dt.date <= fim_filtro)].copy() if not base.empty else base
+    receitas = filtrados.loc[filtrados["type"] == "Receita", "amount"].sum() if not filtrados.empty else 0
+    despesas = filtrados.loc[filtrados["type"] == "Despesa", "amount"].sum() if not filtrados.empty else 0
+    saldo_periodo = receitas - despesas
+    saldo_acumulado = (base.loc[base["type"] == "Receita", "amount"].sum() - base.loc[base["type"] == "Despesa", "amount"].sum()) if not base.empty else 0
+    total_investido = investimentos_tela["amount"].sum() if not investimentos_tela.empty else 0
+    pendente = contas_tela.loc[contas_tela["status"] == "Pendente", "amount"].sum() if not contas_tela.empty else 0
+    datas_contas = pd.to_datetime(contas_tela["due_date"], errors="coerce") if not contas_tela.empty else pd.Series(dtype="datetime64[ns]")
+    vencido = contas_tela[(contas_tela["status"] == "Pendente") & (datas_contas.dt.date < hoje)]["amount"].sum() if not contas_tela.empty else 0
+
+    if "Patrimônio" in escolhidos:
+        st.markdown(f'''<div class="hero"><div class="hero-label">Patrimônio acompanhado</div><div class="hero-value">{dinheiro(saldo_acumulado + total_investido)}</div><div class="hero-foot">Visão consolidada da família</div><div style="color:#718096;font-size:12px;margin-top:14px">Saldo acumulado estimado + investimentos cadastrados</div></div>''', unsafe_allow_html=True)
+
+    if "Resumo do período" in escolhidos:
+        st.markdown("### Resumo do período")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Receitas", dinheiro(receitas))
+        c2.markdown(f'''<div class="panel"><div style="color:#718096;font-size:13px">Despesas</div><div style="color:#dc4255;font-size:25px;font-weight:800;margin-top:5px">− {dinheiro(despesas)}</div></div>''', unsafe_allow_html=True)
+        c3.metric("Resultado", dinheiro(saldo_periodo), delta="Superávit" if saldo_periodo >= 0 else "Déficit", delta_color="normal" if saldo_periodo >= 0 else "inverse")
+
+    blocos = []
+    if "Contas a pagar" in escolhidos: blocos.append(("Contas pendentes", dinheiro(pendente)))
+    if "Investimentos" in escolhidos: blocos.append(("Investimentos", dinheiro(total_investido)))
+    if blocos:
+        cols = st.columns(len(blocos))
+        for col, (rotulo, valor) in zip(cols, blocos):
+            col.metric(rotulo, valor)
+        if "Contas a pagar" in escolhidos and vencido > 0:
+            st.warning(f"Existem {dinheiro(vencido)} em contas vencidas.")
+
+    left, right = st.columns([1.35, 1])
+    if "Fluxo financeiro" in escolhidos:
+        with left:
+            st.markdown("### Fluxo financeiro")
+            if not filtrados.empty:
+                graf = filtrados.copy()
+                graf["Mês"] = graf["date"].dt.to_period("M").astype(str)
+                mensal = graf.groupby(["Mês", "type"], as_index=False)["amount"].sum()
+                fig = px.bar(mensal, x="Mês", y="amount", color="type", barmode="group", color_discrete_map={"Receita":"#079b72", "Despesa":"#dc4255"})
+                fig.update_layout(xaxis_title="", yaxis_title="", legend_title="")
+                st.plotly_chart(configurar_grafico(fig), use_container_width=True)
+            else:
+                vazio("Não há movimentações no período selecionado.")
+
+    if "Despesas por categoria" in escolhidos:
+        with right:
+            st.markdown("### Despesas por categoria")
+            gastos = filtrados[filtrados["type"] == "Despesa"] if not filtrados.empty else pd.DataFrame()
+            if not gastos.empty:
+                cats = gastos.groupby("category", as_index=False)["amount"].sum()
+                fig = px.pie(cats, names="category", values="amount", hole=.68, color_discrete_sequence=["#079b72", "#75b9a6", "#e3ad55", "#dc4255", "#8a80c8", "#5da6c8"])
+                fig.update_layout(margin=dict(l=0,r=0,t=10,b=0), legend_title="")
+                st.plotly_chart(fig, use_container_width=True)
+            else:
+                vazio("Não há despesas no período selecionado.")
+
+    if "Atividades recentes" in escolhidos:
+        st.markdown("### Atividades recentes")
+        if not filtrados.empty:
+            recentes = filtrados.sort_values("date", ascending=False).head(10)
+            for _, item in recentes.iterrows():
+                entrada = item["type"] == "Receita"
+                cor = "#079b72" if entrada else "#dc4255"
+                sinal = "+" if entrada else "−"
+                data_txt = item["date"].strftime("%d/%m/%Y")
+                desc = str(item.get("description") or "Movimentação")
+                cat = str(item.get("category") or "Sem categoria")
+                st.markdown(f'''<div style="display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e5eaf0;border-radius:14px;padding:13px 16px;margin:8px 0;box-shadow:0 4px 15px rgba(20,35,55,.035)"><div style="width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:{'#e9f7f1' if entrada else '#fff0f1'};display:flex;align-items:center;justify-content:center;color:{cor};font-size:20px;font-weight:800">{'↙' if entrada else '↗'}</div><div style="flex:1;min-width:0"><div style="font-weight:750;color:#182433">{desc}</div><div style="font-size:12px;color:#8290a2">{cat} · {data_txt}</div></div><div style="font-weight:800;color:{cor};white-space:nowrap">{sinal} {dinheiro(item['amount'])}</div></div>''', unsafe_allow_html=True)
+        else:
+            vazio("Ainda não há movimentações neste período.")
 
 
 # =====================================================
@@ -1433,12 +1138,12 @@ elif pagina == "Relatórios":
                             leftMargin=16 * mm,
                             topMargin=25 * mm,
                             bottomMargin=20 * mm,
-                            title="Relatório Financeiro NEXO",
-                            author="NEXO - Controle Financeiro",
+                            title="Relatório Financeiro ORION",
+                            author="ORION - Controle Financeiro",
                             subject="Relatório financeiro familiar"
                         )
 
-                        # Paleta visual NEXO
+                        # Paleta visual ORION
                         NAVY = colors.HexColor("#101D2B")
                         NAVY_CLARO = colors.HexColor("#1C3042")
                         VERDE = colors.HexColor("#20C997")
@@ -1603,7 +1308,7 @@ elif pagina == "Relatórios":
                             canvas.drawString(
                                 16 * mm,
                                 altura - 9.5 * mm,
-                                "NEXO"
+                                "ORION"
                             )
 
                             canvas.setFont("Helvetica", 8)
@@ -1630,7 +1335,7 @@ elif pagina == "Relatórios":
                             canvas.drawString(
                                 16 * mm,
                                 9 * mm,
-                                "NEXO | Controle Financeiro Familiar"
+                                "ORION | Controle Financeiro Familiar"
                             )
 
                             canvas.drawRightString(
@@ -2018,7 +1723,7 @@ elif pagina == "Relatórios":
 
                         observacoes = (
                             "Este documento apresenta uma consolidação das "
-                            "movimentações cadastradas no NEXO para o período "
+                            "movimentações cadastradas no ORION para o período "
                             "selecionado. Os valores refletem os registros "
                             "disponíveis no sistema na data de emissão. "
                             "Recomenda-se conferir os lançamentos com os "
@@ -2037,7 +1742,7 @@ elif pagina == "Relatórios":
                         assinatura = Table(
                             [[
                                 Paragraph(
-                                    "<b>NEXO</b><br/>"
+                                    "<b>ORION</b><br/>"
                                     "CONTROLE FINANCEIRO FAMILIAR",
                                     estilos["TextoNexo"]
                                 ),
@@ -2083,7 +1788,7 @@ elif pagina == "Relatórios":
                             label="📄 Baixar relatório profissional em PDF",
                             data=pdf,
                             file_name=(
-                                "NEXO_Relatorio_Financeiro_"
+                                "ORION_Relatorio_Financeiro_"
                                 + inicio.strftime("%Y%m%d")
                                 + "_"
                                 + fim.strftime("%Y%m%d")
@@ -2335,6 +2040,6 @@ elif pagina == "Importar dados":
 st.divider()
 
 st.caption(
-    "NEXO • Organização financeira familiar. "
+    "ORION • Organização financeira familiar. "
     "Confira os lançamentos importados e mantenha cópias de segurança."
 )
