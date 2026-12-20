@@ -28,52 +28,82 @@ DB_PATH = os.getenv("DB_PATH", "nexo_financeiro.db")
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-:root{--bg:#07111f;--panel:#101d2d;--panel2:#142438;--line:rgba(128,165,190,.17);--text:#edf7f6;--muted:#8ca3b5;--green:#20e0a0;--green2:#00b982;--red:#ff657d;--cyan:#50d9e8;--shadow:0 18px 55px rgba(0,0,0,.28)}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+:root{--bg:#060b14;--panel:#0d1622;--panel2:#111d2b;--line:rgba(148,163,184,.14);--text:#e8eef7;--muted:#8b9bab;--green:#34d399;--green2:#10b981;--red:#fb7185;--cyan:#67e8f9;--shadow:0 18px 55px rgba(0,0,0,.32)}
 html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
 .stApp{background:radial-gradient(ellipse at 78% 0%,rgba(0,190,150,.12),transparent 32%),radial-gradient(ellipse at 5% 35%,rgba(35,105,170,.12),transparent 34%),var(--bg);color:var(--text)}
 [data-testid="stHeader"]{background:rgba(7,17,31,.82);backdrop-filter:blur(16px)}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#0c1929,#091321);border-right:1px solid var(--line)}
+[data-testid="stSidebar"][data-collapsed="false"]{width:240px!important;min-width:240px!important}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#0a1322,#080f1a)!important;border-right:1px solid rgba(148,163,184,.14)!important}
 [data-testid="stSidebar"] *{color:var(--text)}
+[data-testid="stSidebarContent"]{padding:0 14px 18px!important}
+[data-testid="stSidebarUserContent"]{padding-top:0!important;min-height:100%}
+[data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"]{display:flex;flex-direction:column;min-height:calc(100vh - 120px)}
+[data-testid="stSidebar"] [data-testid="stRadio"]{padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,.12);margin-bottom:8px}
+.st-key-demo_dados{margin-top:auto!important;padding-top:12px;border-top:1px solid rgba(148,163,184,.12)}
+[data-testid="stSidebarHeader"]{min-height:0!important;padding:0!important}
 .block-container{padding-top:1.7rem;padding-bottom:3rem;max-width:1540px}
 h1,h2,h3{font-family:'Manrope',sans-serif!important;color:var(--text)!important;letter-spacing:-.6px}
 h1{font-size:2.15rem!important;font-weight:800!important}
 h2,h3{font-weight:750!important}
 p, label, .stMarkdown, [data-testid="stCaptionContainer"]{color:inherit}
-div[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(22,43,62,.96),rgba(13,29,45,.96));border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);transition:transform .25s ease,border-color .25s ease}
-div[data-testid="stMetric"]:hover{transform:translateY(-4px);border-color:rgba(32,224,160,.5)}
+div[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(17,30,46,.96),rgba(10,20,33,.96));border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);transition:transform .25s ease,border-color .25s ease}
+div[data-testid="stMetric"]:hover{transform:translateY(-3px);border-color:rgba(52,211,153,.4)}
 div[data-testid="stMetricLabel"]{color:var(--muted)!important}
-div[data-testid="stMetricValue"]{color:#f2fffc!important;font-family:'Manrope';font-weight:800}
+div[data-testid="stMetricValue"]{color:#f8fafc!important;font-family:'Manrope';font-weight:800}
 div[data-testid="stMetricDelta"]{font-weight:700}
-.stButton>button,.stDownloadButton>button,.stFormSubmitButton>button{border-radius:12px;border:1px solid rgba(116,166,185,.25);background:linear-gradient(135deg,#152b40,#102235);color:#eaf8f5;font-weight:750;min-height:2.7rem;transition:all .22s ease;box-shadow:0 5px 18px rgba(0,0,0,.15)}
-.stButton>button:hover,.stDownloadButton>button:hover,.stFormSubmitButton>button:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,210,150,.13)}
-.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(120deg,#00a979,#20dfa0);color:#031a17;border:0}
-.stTextInput input,.stNumberInput input,.stDateInput input,.stSelectbox div[data-baseweb="select"],.stMultiSelect div[data-baseweb="select"],.stTextArea textarea{background:#0d1b2b!important;color:#edf7f6!important;border:1px solid rgba(128,165,190,.24)!important;border-radius:11px!important}
-[data-baseweb="popover"],[data-baseweb="menu"]{background:#122337!important;color:#edf7f6!important}
-[data-testid="stDataFrame"],[data-testid="stTable"]{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#0e1b2a}
-[data-testid="stTabs"] button{color:#91a8b8!important;font-weight:700}
+.stButton>button,.stDownloadButton>button,.stFormSubmitButton>button,.stPopoverButton>button{border-radius:12px;border:1px solid rgba(148,163,184,.18);background:linear-gradient(135deg,#111d2b,#0b1524);color:#e8eef7;font-weight:750;min-height:2.7rem;transition:all .22s ease;box-shadow:0 5px 18px rgba(0,0,0,.15)}
+.stButton>button:hover,.stDownloadButton>button:hover,.stFormSubmitButton>button:hover,.stPopoverButton>button:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,185,129,.12)}
+.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(120deg,#059669,#34d399);color:#031b18;border:0}
+.stTextInput input,.stNumberInput input,.stDateInput input,.stSelectbox div[data-baseweb="select"],.stMultiSelect div[data-baseweb="select"],.stTextArea textarea{background:#0b1524!important;color:#e8eef7!important;border:1px solid rgba(148,163,184,.22)!important;border-radius:11px!important}
+[data-baseweb="popover"],[data-baseweb="menu"]{background:#101a2a!important;color:#e8eef7!important}
+[data-testid="stDataFrame"],[data-testid="stTable"]{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#0b1524}
+[data-testid="stTabs"] button{color:#8b9bab!important;font-weight:700}
 [data-testid="stTabs"] button[aria-selected="true"]{color:var(--green)!important;border-bottom-color:var(--green)!important}
-[data-testid="stExpander"]{background:rgba(16,31,48,.82);border:1px solid var(--line);border-radius:15px}
-[data-testid="stAlert"]{background:rgba(18,43,58,.92);border:1px solid var(--line);border-radius:14px;color:var(--text)}
+[data-testid="stExpander"]{background:rgba(13,22,34,.82);border:1px solid var(--line);border-radius:15px}
+[data-testid="stAlert"]{background:rgba(13,22,34,.92);border:1px solid var(--line);border-radius:14px;color:var(--text)}
 [data-testid="stRadio"] label,[data-testid="stCheckbox"] label{font-weight:650;color:var(--text)}
-[data-testid="stFileUploader"]{background:rgba(16,31,48,.7);border:1px dashed rgba(32,224,160,.35);border-radius:16px;padding:12px}
+[data-testid="stFileUploader"]{background:rgba(13,22,34,.7);border:1px dashed rgba(52,211,153,.3);border-radius:16px;padding:12px}
 hr{border-color:var(--line)}
-.orion-brand{display:flex;align-items:center;gap:12px;padding:8px 0 24px}
-.orion-mark{width:46px;height:46px;border-radius:15px;background:radial-gradient(circle at 30% 20%,#6effd0,#00a879 55%,#075d69);color:#031b18;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:900;box-shadow:0 0 26px rgba(32,224,160,.35);animation:orionPulse 3.4s ease-in-out infinite}
-.orion-name{font-family:'Manrope';font-weight:800;font-size:23px;letter-spacing:2.5px;color:#f0fffb}
+.orion-brand{display:flex;align-items:center;gap:11px;padding:16px 2px 15px;border-bottom:1px solid rgba(148,163,184,.12);margin-bottom:14px}
+.orion-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6ee7b7,#10b981 55%,#065f46);color:#031b18;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;box-shadow:0 0 22px rgba(52,211,153,.22);animation:orionPulse 3.4s ease-in-out infinite}
+.orion-name{font-family:'Manrope';font-weight:800;font-size:19px;letter-spacing:2.2px;color:#f0fffb}
 .orion-sub,.kicker{color:#7e9bad;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
-.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 84% 15%,rgba(32,224,160,.2),transparent 28%),linear-gradient(120deg,#142b40,#0b1b2b 72%);border:1px solid rgba(32,224,160,.25);border-radius:24px;padding:27px 30px;box-shadow:0 20px 65px rgba(0,0,0,.3);animation:riseIn .7s ease both}
-.hero:after{content:'$';position:absolute;right:7%;top:-48px;font-family:'Manrope';font-size:190px;font-weight:800;color:rgba(64,255,190,.055);line-height:1;animation:dollarFloat 6s ease-in-out infinite;pointer-events:none}
+.orion-eyebrow{color:#67e8f9;font-size:10px;letter-spacing:1.8px;text-transform:uppercase;font-weight:800;margin-bottom:7px}
+.orion-title{font-family:'Manrope';font-size:clamp(24px,2.1vw,32px);font-weight:800;letter-spacing:-.8px;color:#f8fafc;line-height:1.08}
+.orion-subtitle{color:#8b9bab;font-size:14px;margin-top:6px;max-width:52ch}
+.filter-label{color:#7d8ea3;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:0 0 7px}
+.demo-badge{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 10px;border:1px solid rgba(251,191,36,.28);border-radius:999px;background:rgba(251,191,36,.09);color:#fcd34d;font-size:11px;font-weight:750;letter-spacing:.02em}
+.filter-popover-title{color:#cbd5e1;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin:2px 0 10px}
+.filter-popover-note{color:#718096;font-size:12px;margin:-4px 0 12px}
+.st-key-visao_periodo_popover [data-testid="stPopoverButton"],.st-key-visao_sec_popover [data-testid="stPopoverButton"]{width:100%!important;min-height:42px!important;justify-content:space-between!important;border-radius:12px!important;border:1px solid rgba(148,163,184,.16)!important;background:rgba(13,22,34,.78)!important;color:#dbe7f3!important;font-weight:650!important;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.st-key-visao_periodo_popover [data-testid="stPopoverButton"]:hover,.st-key-visao_sec_popover [data-testid="stPopoverButton"]:hover{border-color:rgba(52,211,153,.45)!important;box-shadow:0 8px 24px rgba(0,0,0,.18)!important}
+.st-key-visao_periodo_popover [data-testid="stPopoverButton"][aria-expanded="true"],.st-key-visao_sec_popover [data-testid="stPopoverButton"][aria-expanded="true"]{border-color:rgba(52,211,153,.55)!important;box-shadow:0 0 0 1px rgba(52,211,153,.16),0 8px 24px rgba(0,0,0,.18)!important}
+[data-testid="stPopoverBody"]{background:rgba(10,18,30,.98)!important;border:1px solid rgba(148,163,184,.16)!important;border-radius:14px!important;box-shadow:0 24px 70px rgba(0,0,0,.45)!important;color:#e8eef7!important}
+[data-testid="stSidebar"] [data-testid="stRadio"]{margin:0}
+[data-testid="stSidebar"] [data-testid="stRadioGroup"]{gap:4px!important;min-height:0!important}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]{display:block;padding:8px 10px 8px 12px;border-radius:10px;border-left:2px solid transparent;color:#8b9bab!important;font-weight:650;transition:background .18s ease,border-color .18s ease,color .18s ease}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover{background:rgba(148,163,184,.08);color:#e8eef7!important}
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"],[data-testid="stSidebar"] [data-testid="stRadioGroup"]>div[data-selected="true"] [data-testid="stRadioOption"]{background:rgba(16,185,129,.10);border-left-color:#34d399;color:#d1fae5!important}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] input[type="radio"]{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]>div>div:first-child{display:none!important}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] [role="img"]{font-size:18px!important;line-height:1!important;vertical-align:-3px!important;margin-right:2px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 84% 15%,rgba(52,211,153,.16),transparent 28%),linear-gradient(120deg,#0f1f33,#0a1424 72%);border:1px solid rgba(52,211,153,.22);border-radius:20px;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:riseIn .7s ease both}
+.hero:after{content:'$';position:absolute;right:7%;top:-48px;font-family:'Manrope';font-size:190px;font-weight:800;color:rgba(110,231,183,.05);line-height:1;animation:dollarFloat 6s ease-in-out infinite;pointer-events:none}
 .hero-label{color:#9bb4c2;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:750}
-.hero-value{position:relative;z-index:1;color:#f1fffb;font-family:'Manrope';font-size:clamp(30px,3vw,43px);font-weight:800;letter-spacing:-1.5px;margin:7px 0;text-shadow:0 0 24px rgba(32,224,160,.13)}
+.hero-value{position:relative;z-index:1;color:#f8fafc;font-family:'Manrope';font-size:clamp(30px,3vw,42px);font-weight:800;letter-spacing:-1.5px;margin:7px 0;text-shadow:0 0 24px rgba(52,211,153,.12)}
 .hero-foot{color:var(--green);font-size:13px;font-weight:750}
-.panel{background:linear-gradient(145deg,rgba(20,39,58,.96),rgba(12,27,43,.96));border:1px solid var(--line);border-radius:19px;padding:19px 21px;box-shadow:var(--shadow)}
+.panel{background:linear-gradient(145deg,rgba(17,30,46,.96),rgba(10,20,33,.96));border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
+.activity-item{display:flex;align-items:center;gap:14px;background:rgba(13,22,34,.72);border:1px solid rgba(148,163,184,.12);border-radius:14px;padding:12px 14px;margin:8px 0;transition:border-color .2s ease,transform .2s ease}
+.activity-item:hover{border-color:rgba(52,211,153,.28);transform:translateY(-1px)}
+.activity-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.activity-copy{flex:1;min-width:0}
+.activity-title{font-weight:750;color:#edf7f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activity-meta{font-size:12px;color:#8b9bab;margin-top:2px}
+.activity-value{font-weight:800;white-space:nowrap}
 .kicker{margin-bottom:8px;color:var(--green)!important}
-[data-testid="stSidebar"] [role="radiogroup"] label{padding:8px 10px;border-radius:10px;transition:background .2s ease}
-[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:rgba(32,224,160,.09)}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:rgba(32,224,160,.13)}
-[data-testid="stPlotlyChart"]{background:linear-gradient(145deg,rgba(17,34,51,.72),rgba(10,24,39,.55));border:1px solid var(--line);border-radius:18px;padding:8px}
-@keyframes orionPulse{0%,100%{box-shadow:0 0 18px rgba(32,224,160,.25)}50%{box-shadow:0 0 34px rgba(32,224,160,.55)}}
+[data-testid="stPlotlyChart"]{background:linear-gradient(145deg,rgba(15,27,43,.72),rgba(8,17,29,.55));border:1px solid var(--line);border-radius:16px;padding:8px}
+@keyframes orionPulse{0%,100%{box-shadow:0 0 18px rgba(52,211,153,.22)}50%{box-shadow:0 0 32px rgba(52,211,153,.4)}}
 @keyframes dollarFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(13px) rotate(5deg)}}
 @keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -278,6 +308,27 @@ def dinheiro(valor):
     ).replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def _data_br(valor):
+    if valor is None:
+        return ""
+    if hasattr(valor, "strftime"):
+        return valor.strftime("%d/%m/%Y")
+    return str(valor)
+
+
+def _rotulo_periodo(periodo):
+    try:
+        if isinstance(periodo, (tuple, list)) and len(periodo) == 2:
+            return f"{_data_br(periodo[0])} – {_data_br(periodo[1])}"
+    except Exception:
+        pass
+    return "Selecionar período"
+
+
+def marcar_periodo_personalizado():
+    st.session_state["visao_periodo_preset"] = "Personalizado"
+
+
 def parse_valor(texto):
     if texto is None:
         raise ValueError("Valor vazio")
@@ -340,17 +391,24 @@ def _ler_resumo_mensal(bruto):
             "" if pd.isna(v) else str(v)
             for v in row
         ]
-        rotulo = valores[0].strip()
-        if not rotulo:
+
+        idx_rotulo = next(
+            (i for i, v in enumerate(valores) if v.strip()),
+            None
+        )
+        if idx_rotulo is None:
             continue
 
+        rotulo = valores[idx_rotulo].strip()
         up = rotulo.upper()
 
         if up in ("RECEITAS", "DESPESAS"):
             secao = "Receita" if up == "RECEITAS" else "Despesa"
             mapa_meses = {}
-            for j, v in enumerate(valores[1:], start=1):
-                mes = MESES_PT.get(v.strip().upper())
+            for j in range(idx_rotulo + 1, len(valores)):
+                mes = MESES_PT.get(
+                    valores[j].strip().upper()
+                )
                 if mes:
                     mapa_meses[j] = mes
             continue
@@ -418,18 +476,18 @@ def configurar_grafico(fig):
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             family="DM Sans",
-            color="#d6e7e8"
+            color="#cbd5e1"
         ),
         margin=dict(l=10, r=10, t=25, b=10),
         legend=dict(
-            font=dict(color="#c4d8dc"),
+            font=dict(color="#94a3b8"),
             orientation="h",
             y=1.12,
             x=0
         ),
         xaxis=dict(showgrid=False),
         yaxis=dict(
-            gridcolor="rgba(140,175,190,.16)",
+            gridcolor="rgba(148,163,184,.16)",
             tickprefix="R$ "
         )
     )
@@ -481,30 +539,41 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
-    pagina_menu = st.radio(
-        "NAVEGAÇÃO PRINCIPAL",
-        [
-            "⌂  Visão geral",
-            "⇄  Movimentações",
-            "▣  Contas a pagar",
-            "◈  Investimentos",
-            "▤  Relatórios",
-            "⇧  Importar dados"
-        ],
-        label_visibility="visible"
-    )
-    pagina = pagina_menu.split("  ", 1)[1]
+    opcoes_menu = [
+        ":material/home: Visão geral",
+        ":material/sync_alt: Movimentações",
+        ":material/credit_card: Contas a pagar",
+        ":material/trending_up: Investimentos",
+        ":material/bar_chart: Relatórios",
+        ":material/upload: Importar dados"
+    ]
+    paginas_menu = [
+        "Visão geral",
+        "Movimentações",
+        "Contas a pagar",
+        "Investimentos",
+        "Relatórios",
+        "Importar dados"
+    ]
 
-    st.divider()
+    pagina_menu = st.radio(
+        "Navegação principal",
+        opcoes_menu,
+        index=0,
+        key="menu_principal",
+        label_visibility="collapsed"
+    )
+    pagina = paginas_menu[opcoes_menu.index(pagina_menu)]
 
     demonstracao = st.toggle(
         "Visualizar dados demonstrativos",
         value=False,
-        help="Exemplos fictícios para visualizar o sistema. Não são gravados."
+        key="demo_dados",
+        help="Exemplos fictícios para visualizar o sistema. Não são gravados.",
+        width="stretch"
     )
 
     st.caption("Uma visão financeira compartilhada.")
-    st.caption("ORION • Gestão Financeira Inteligente")
 
 
 # =====================================================
@@ -638,18 +707,19 @@ titulos = {
     )
 }
 
-st.markdown(
-    f"""
-    <div class="kicker">ORION / FINANÇAS FAMILIARES</div>
-    <h1>{titulos[pagina][0]}</h1>
-    <p style="color:#91a0b8;margin-top:-8px">
-    {titulos[pagina][1]}
-    </p>
-    """,
-    unsafe_allow_html=True
-)
+if pagina != "Visão geral":
+    st.markdown(
+        f"""
+        <div class="kicker">ORION / FINANÇAS FAMILIARES</div>
+        <h1>{titulos[pagina][0]}</h1>
+        <p style="color:#8b9bab;margin-top:-8px">
+        {titulos[pagina][1]}
+        </p>
+        """,
+        unsafe_allow_html=True
+    )
 
-if demonstracao:
+if demonstracao and pagina != "Visão geral":
     st.info(
         "Modo demonstração ativo: exemplos fictícios. "
         "Desative na barra lateral para visualizar apenas seus registros."
@@ -674,15 +744,98 @@ if pagina == "Visão geral":
         data_ini = hoje.replace(day=1)
         data_fim = hoje
 
-    st.markdown("### Personalize sua visão")
-    f1, f2 = st.columns([1, 1.6])
-    with f1:
-        periodo = st.date_input("Período de análise", value=(data_ini, data_fim), key="visao_periodo")
     topicos = ["Patrimônio", "Resumo do período", "Contas a pagar", "Investimentos", "Fluxo financeiro", "Despesas por categoria", "Atividades recentes"]
-    with f2:
-        escolhidos = st.multiselect("O que deseja visualizar?", topicos, default=topicos, key="visao_topicos")
+    chave_base = (data_ini, data_fim)
 
-    if isinstance(periodo, tuple) and len(periodo) == 2:
+    if st.session_state.get("visao_periodo_base") != chave_base:
+        if st.session_state.get("visao_periodo_preset") in (None, "Todo o período"):
+            st.session_state["visao_periodo"] = chave_base
+            st.session_state["visao_periodo_preset"] = "Todo o período"
+        st.session_state["visao_periodo_base"] = chave_base
+
+    if "visao_periodo" not in st.session_state:
+        st.session_state["visao_periodo"] = chave_base
+        st.session_state["visao_periodo_preset"] = "Todo o período"
+
+    periodo_atual = st.session_state.get("visao_periodo", chave_base)
+    if not (isinstance(periodo_atual, (tuple, list)) and len(periodo_atual) == 2):
+        periodo_atual = chave_base
+
+    total_secoes = len(st.session_state.get("visao_topicos", topicos))
+    rotulo_secoes = f"Exibindo {total_secoes} seção" if total_secoes == 1 else f"Exibindo {total_secoes} seções"
+
+    cabecalho_1, cabecalho_2 = st.columns([1.05, 1.95], gap="large", vertical_alignment="bottom")
+    with cabecalho_1:
+        st.markdown("""
+        <div class="orion-eyebrow">Painel financeiro</div>
+        <div class="orion-title">Visão geral</div>
+        <div class="orion-subtitle">Uma leitura clara de tudo o que entra, sai e permanece.</div>
+        """, unsafe_allow_html=True)
+        if demonstracao:
+            st.markdown('<div class="demo-badge">Modo demonstração ativo</div>', unsafe_allow_html=True)
+
+    periodo_widget = None
+
+    with cabecalho_2:
+        filtro_periodo, filtro_secao = st.columns([1, 1.35], gap="medium", vertical_alignment="bottom")
+        with filtro_periodo:
+            st.markdown('<div class="filter-label">Período de análise</div>', unsafe_allow_html=True)
+            with st.popover(
+                _rotulo_periodo(periodo_atual),
+                key="visao_periodo_popover",
+                width="stretch",
+                type="secondary",
+                icon=":material/date_range:"
+            ):
+                st.markdown('<div class="filter-popover-title">Atalhos rápidos</div>', unsafe_allow_html=True)
+                mes_atual = pd.Timestamp(hoje).to_period("M")
+                atalhos = [
+                    ("Este mês", mes_atual.start_time.date(), mes_atual.end_time.date()),
+                    ("Últimos 3 meses", (mes_atual - 2).start_time.date(), mes_atual.end_time.date()),
+                    ("Este ano", date(hoje.year, 1, 1), date(hoje.year, 12, 31)),
+                    ("Todo o período", data_ini, data_fim)
+                ]
+                colunas_atalhos = st.columns(2)
+                for indice, (nome_preset, inicio_preset, fim_preset) in enumerate(atalhos):
+                    with colunas_atalhos[indice % 2]:
+                        if st.button(nome_preset, key=f"visao_preset_{indice}", width="stretch"):
+                            st.session_state["visao_periodo"] = (inicio_preset, fim_preset)
+                            st.session_state["visao_periodo_preset"] = nome_preset
+                            st.rerun()
+                if st.button("Personalizado", key="visao_preset_custom", width="stretch", type="tertiary"):
+                    st.session_state["visao_periodo_preset"] = "Personalizado"
+                    st.rerun()
+                st.markdown('<div class="filter-popover-title" style="margin-top:14px">Personalizado</div><div class="filter-popover-note">Ajuste o intervalo para um período específico.</div>', unsafe_allow_html=True)
+                periodo_widget = st.date_input(
+                    "Período personalizado",
+                    format="DD/MM/YYYY",
+                    key="visao_periodo",
+                    on_change=marcar_periodo_personalizado
+                )
+
+        with filtro_secao:
+            st.markdown('<div class="filter-label">O que deseja visualizar?</div>', unsafe_allow_html=True)
+            escolhidos = st.session_state.get("visao_topicos", list(topicos))
+            with st.popover(
+                rotulo_secoes,
+                key="visao_sec_popover",
+                width="stretch",
+                type="secondary",
+                icon=":material/tune:"
+            ):
+                st.markdown('<div class="filter-popover-title">Seções da visão geral</div><div class="filter-popover-note">Ative ou desative os blocos exibidos abaixo.</div>', unsafe_allow_html=True)
+                escolhidos = list(st.pills(
+                    "O que deseja visualizar?",
+                    topicos,
+                    selection_mode="multi",
+                    default=topicos,
+                    key="visao_topicos",
+                    label_visibility="collapsed"
+                ) or [])
+
+    periodo = periodo_widget if isinstance(periodo_widget, (tuple, list)) and len(periodo_widget) == 2 else st.session_state.get("visao_periodo", chave_base)
+
+    if isinstance(periodo, (tuple, list)) and len(periodo) == 2:
         inicio_filtro, fim_filtro = periodo
     else:
         inicio_filtro, fim_filtro = data_ini, data_fim
@@ -697,67 +850,88 @@ if pagina == "Visão geral":
     datas_contas = pd.to_datetime(contas_tela["due_date"], errors="coerce") if not contas_tela.empty else pd.Series(dtype="datetime64[ns]")
     vencido = contas_tela[(contas_tela["status"] == "Pendente") & (datas_contas.dt.date < hoje)]["amount"].sum() if not contas_tela.empty else 0
 
+    if not escolhidos:
+        vazio("Selecione ao menos uma seção para visualizar.")
+
     if "Patrimônio" in escolhidos:
         st.markdown(f'''<div class="hero"><div class="hero-label">Patrimônio acompanhado</div><div class="hero-value">{dinheiro(saldo_acumulado + total_investido)}</div><div class="hero-foot">Visão consolidada da família</div><div style="color:#718096;font-size:12px;margin-top:14px">Saldo acumulado estimado + investimentos cadastrados</div></div>''', unsafe_allow_html=True)
 
     if "Resumo do período" in escolhidos:
         st.markdown("### Resumo do período")
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Receitas", dinheiro(receitas))
-        cor_resultado = "#20e0a0" if saldo_periodo >= 0 else "#ff657d"
-        c2.markdown(f'''<div class="panel"><div style="color:#718096;font-size:13px">Despesas</div><div style="color:#dc4255;font-size:25px;font-weight:800;margin-top:5px">− {dinheiro(despesas)}</div></div>''', unsafe_allow_html=True)
-        c3.markdown(f'''<div class="panel"><div style="color:#718096;font-size:13px">Resultado</div><div style="color:{cor_resultado};font-size:25px;font-weight:800;margin-top:5px">{dinheiro(saldo_periodo)}</div><div style="color:#718096;font-size:11px;margin-top:4px">{"Superávit" if saldo_periodo >= 0 else "Déficit"}</div></div>''', unsafe_allow_html=True)
+        c1, c2, c3 = st.columns(3, gap="medium")
+        c1.metric("Receitas", dinheiro(receitas), border=True, height="stretch")
+        c2.metric("Despesas", dinheiro(-despesas), border=True, height="stretch")
+        c3.metric("Resultado", dinheiro(saldo_periodo), border=True, height="stretch")
 
     blocos = []
     if "Contas a pagar" in escolhidos: blocos.append(("Contas pendentes", dinheiro(pendente)))
     if "Investimentos" in escolhidos: blocos.append(("Investimentos", dinheiro(total_investido)))
     if blocos:
-        cols = st.columns(len(blocos))
+        cols = st.columns(len(blocos), gap="medium")
         for col, (rotulo, valor) in zip(cols, blocos):
-            col.metric(rotulo, valor)
+            col.metric(rotulo, valor, border=True, height="stretch")
         if "Contas a pagar" in escolhidos and vencido > 0:
             st.warning(f"Existem {dinheiro(vencido)} em contas vencidas.")
 
-    left, right = st.columns([1.35, 1])
-    if "Fluxo financeiro" in escolhidos:
-        with left:
-            st.markdown("### Fluxo financeiro")
-            if not filtrados.empty:
-                graf = filtrados.copy()
-                graf["Mês"] = graf["date"].dt.to_period("M").astype(str)
-                mensal = graf.groupby(["Mês", "type"], as_index=False)["amount"].sum()
-                fig = px.bar(mensal, x="Mês", y="amount", color="type", barmode="group", color_discrete_map={"Receita":"#20e0a0", "Despesa":"#ff657d"})
-                fig.update_layout(xaxis_title="", yaxis_title="", legend_title="")
-                st.plotly_chart(configurar_grafico(fig), width="stretch")
-            else:
-                vazio("Não há movimentações no período selecionado.")
+    def render_fluxo():
+        st.markdown("**Fluxo financeiro**")
+        st.caption("Receitas e despesas por mês no período selecionado.")
+        if not filtrados.empty:
+            graf = filtrados.copy()
+            graf["Mês"] = graf["date"].dt.to_period("M").astype(str)
+            mensal = graf.groupby(["Mês", "type"], as_index=False)["amount"].sum()
+            fig = px.bar(mensal, x="Mês", y="amount", color="type", barmode="group", color_discrete_map={"Receita":"#34d399", "Despesa":"#fb7185"})
+            fig.update_layout(xaxis_title="", yaxis_title="", legend_title="")
+            st.plotly_chart(configurar_grafico(fig), width="stretch")
+        else:
+            vazio("Não há movimentações no período selecionado.")
 
-    if "Despesas por categoria" in escolhidos:
+    def render_despesas():
+        st.markdown("**Despesas por categoria**")
+        st.caption("Distribuição dos gastos no período selecionado.")
+        gastos = filtrados[filtrados["type"] == "Despesa"] if not filtrados.empty else pd.DataFrame()
+        if not gastos.empty:
+            cats = gastos.groupby("category", as_index=False)["amount"].sum()
+            fig = px.pie(cats, names="category", values="amount", hole=.68, color_discrete_sequence=["#34d399", "#67e8f9", "#fbbf24", "#fb7185", "#a78bfa", "#60a5fa"])
+            fig.update_layout(margin=dict(l=0,r=0,t=10,b=0), legend_title="")
+            st.plotly_chart(fig, width="stretch")
+        else:
+            vazio("Não há despesas no período selecionado.")
+
+    tem_fluxo = "Fluxo financeiro" in escolhidos
+    tem_despesas = "Despesas por categoria" in escolhidos
+    if tem_fluxo and tem_despesas:
+        left, right = st.columns([1.35, 1], gap="large")
+        with left:
+            with st.container(border=True):
+                render_fluxo()
         with right:
-            st.markdown("### Despesas por categoria")
-            gastos = filtrados[filtrados["type"] == "Despesa"] if not filtrados.empty else pd.DataFrame()
-            if not gastos.empty:
-                cats = gastos.groupby("category", as_index=False)["amount"].sum()
-                fig = px.pie(cats, names="category", values="amount", hole=.68, color_discrete_sequence=["#20e0a0", "#50d9e8", "#e8b65c", "#ff657d", "#9d8bff", "#4b9ed0"])
-                fig.update_layout(margin=dict(l=0,r=0,t=10,b=0), legend_title="")
-                st.plotly_chart(fig, width="stretch")
-            else:
-                vazio("Não há despesas no período selecionado.")
+            with st.container(border=True):
+                render_despesas()
+    else:
+        if tem_fluxo:
+            with st.container(border=True):
+                render_fluxo()
+        if tem_despesas:
+            with st.container(border=True):
+                render_despesas()
 
     if "Atividades recentes" in escolhidos:
-        st.markdown("### Atividades recentes")
-        if not filtrados.empty:
-            recentes = filtrados.sort_values("date", ascending=False).head(10)
-            for _, item in recentes.iterrows():
-                entrada = item["type"] == "Receita"
-                cor = "#079b72" if entrada else "#dc4255"
-                sinal = "+" if entrada else "−"
-                data_txt = item["date"].strftime("%d/%m/%Y")
-                desc = str(item.get("description") or "Movimentação")
-                cat = str(item.get("category") or "Sem categoria")
-                st.markdown(f'''<div style="display:flex;align-items:center;gap:14px;background:linear-gradient(145deg,rgba(20,39,58,.96),rgba(12,27,43,.96));border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin:8px 0;box-shadow:var(--shadow)"><div style="width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:{'#0f3d2e' if entrada else '#471d26'};display:flex;align-items:center;justify-content:center;color:{cor};font-size:20px;font-weight:800">{'↙' if entrada else '↗'}</div><div style="flex:1;min-width:0"><div style="font-weight:750;color:#edf7f6">{desc}</div><div style="font-size:12px;color:#8ca3b5">{cat} · {data_txt}</div></div><div style="font-weight:800;color:{cor};white-space:nowrap">{sinal} {dinheiro(item['amount'])}</div></div>''', unsafe_allow_html=True)
-        else:
-            vazio("Ainda não há movimentações neste período.")
+        with st.container(border=True):
+            st.markdown("**Atividades recentes**")
+            st.caption("Últimos lançamentos no período selecionado.")
+            if not filtrados.empty:
+                recentes = filtrados.sort_values("date", ascending=False).head(10)
+                for _, item in recentes.iterrows():
+                    entrada = item["type"] == "Receita"
+                    cor = "#10b981" if entrada else "#fb7185"
+                    sinal = "+" if entrada else "−"
+                    data_txt = item["date"].strftime("%d/%m/%Y")
+                    desc = str(item.get("description") or "Movimentação")
+                    cat = str(item.get("category") or "Sem categoria")
+                    st.markdown(f'''<div class="activity-item"><div class="activity-icon" style="background:{'#0f3d2e' if entrada else '#471d26'};color:{cor}">{'↙' if entrada else '↗'}</div><div class="activity-copy"><div class="activity-title">{desc}</div><div class="activity-meta">{cat} · {data_txt}</div></div><div class="activity-value" style="color:{cor}">{sinal} {dinheiro(item['amount'])}</div></div>''', unsafe_allow_html=True)
+            else:
+                vazio("Ainda não há movimentações neste período.")
 
 
 # =====================================================
